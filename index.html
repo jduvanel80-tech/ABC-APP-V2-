@@ -220,7 +220,7 @@ nav.seg.sub{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:4;m
 .adjusted{display:flex;flex-direction:column;gap:18px}
 .adjusted>div{display:flex;flex-direction:column;gap:8px}
 /* séance en cours : l'action principale reste à portée de pouce, le dessin prend moins de place */
-.overlay .inner>.btn.primary.big{position:sticky;bottom:10px;z-index:3;box-shadow:0 0 0 10px var(--bg)}
+.overlay .inner>.btn.primary.big,.overlay .zview>.btn.primary.big,.overlay .zctl>.btn.primary.big{position:sticky;bottom:10px;z-index:3;box-shadow:0 0 0 10px var(--bg)}
 .overlay .stage:has(.fig) .fig,.overlay .stage.gap .fig{width:min(88px,24vw);padding:3px;margin:4px auto}
 .overlay .stage:has(.fig) .huge{font-size:72px}
 .overlay .stage:has(.fig) .reps{font-size:26px}
@@ -676,7 +676,7 @@ html body .dvb{width:22px;height:44px;padding:0;display:flex;align-items:center;
 .num[class],.item .num{font-family:var(--display)}
 .item>.num:first-child,a.item>.num:first-child{min-width:36px;padding-left:6px}
 #toast{border-radius:12px}
-.overlay .inner>.btn,.overlay .btn.primary{border-radius:14px}
+.overlay .inner>.btn,.overlay .zview>.btn,.overlay .zctl>.btn,.overlay .btn.primary{border-radius:14px}
 .doneb strong{font-size:26px}
 [data-act="slot"]{padding-left:14px!important}
 .camb{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;margin-top:8px}
@@ -775,6 +775,70 @@ nav.tabs a:first-child:not([aria-current="page"]) .ico img{opacity:.7}
 
 .alist .ahint{display:block;font-size:11px;font-weight:400;color:#8C98A1;line-height:1.2}
 .alist li{align-items:flex-start}.alist li b{margin-top:1px}
+
+/* ================= Galaxy Z Flip 7 ================= */
+.zview,.zctl{display:contents}
+button,.btn,[data-act]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dial{container-type:inline-size;width:min(100%,300px,36vh)}
+.dial .time{font-size:32cqw}
+.huge{font-size:min(150px,22vh)}
+#ring{transition:stroke-dashoffset .22s linear;will-change:stroke-dashoffset}
+@media (prefers-reduced-motion:reduce){#ring{transition:none}}
+
+/* Écran 21:9 : commandes dans le tiers bas (pouce), rien d'important tout en haut */
+html.tallscr .overlay .inner{min-height:100%;padding-bottom:max(26px,env(safe-area-inset-bottom))}
+html.tallscr .overlay .zview{display:flex;flex-direction:column;gap:14px}
+html.tallscr .overlay .zctl{display:flex;flex-direction:column;gap:12px;margin-top:auto;padding-top:10px}
+html.tallscr .overlay .zctl>.btn.primary.big{position:static;box-shadow:none;min-height:64px}
+html.tallscr .overlay .zctl .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.tallscr .overlay .zctl .btns:has(>:only-child){grid-template-columns:1fr}
+
+/* Mode Flex (plié à moitié) : affichage en haut, commandes en bas, le pli reste libre */
+html.flex .overlay{overflow:hidden}
+html.flex .overlay .inner{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:0;padding:8px 18px 12px;max-width:none}
+html.flex .overlay .zview{display:flex;flex-direction:column;gap:10px;grid-row:1;min-height:0;overflow-y:auto;padding-bottom:22px;overscroll-behavior:contain}
+html.flex .overlay .zctl{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;grid-row:2;min-height:0;overflow-y:auto;padding-top:22px;overscroll-behavior:contain}
+html.flex .overlay .zctl>.btn.primary.big{position:static;box-shadow:none;min-height:72px;font-size:24px}
+html.flex .overlay .zctl .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.flex .overlay .zctl .btns:has(>:only-child){grid-template-columns:1fr}
+html.flex .overlay .row.between>h2{font-size:18px}
+html.flex .overlay .stage .fig,html.flex .overlay .recipe,html.flex .overlay .panel:has(.halves){display:none}
+html.flex .overlay .huge{font-size:min(120px,20vh)}
+html.flex .overlay .dial{width:min(100%,180px,30vh)}
+html.flex .overlay .stage.rest .huge{font-size:min(110px,20vh)!important;margin:4px 0}
+html.flex #campip{bottom:auto;top:calc(8px + env(safe-area-inset-top));width:min(22vw,92px)}
+
+/* Écran de couverture (4,1 pouces, presque carré) : l'essentiel seulement */
+html.cover .overlay .inner{padding:8px 12px 12px;gap:8px}
+html.cover .overlay .stage .fig,html.cover .overlay .recipe,html.cover .overlay .panel:has(.halves),html.cover .overlay .ladder{display:none}
+html.cover .overlay .huge{font-size:min(84px,22vh)}
+html.cover .overlay .stage.rest .huge{font-size:min(84px,22vh)!important;margin:2px 0}
+html.cover .overlay .dial{width:min(100%,170px,34vh)}
+html.cover .overlay .btn.big{min-height:60px;font-size:22px}
+html.cover .overlay .btns .btn{flex:1 1 44%;min-height:40px;font-size:13px;padding:6px 8px}
+html.cover .overlay .camrow{display:none}
+
+/* Multi-fenêtre / pop-up Samsung : petites fenêtres */
+html.tiny .overlay .inner{padding:8px 10px 12px;gap:8px}
+html.tiny .overlay .row.between>h2{font-size:18px}
+html.tiny .overlay .stage .fig,html.tiny .overlay .recipe{display:none}
+html.tiny .overlay .huge,html.tiny .overlay .stage.rest .huge{font-size:min(72px,20vh)!important}
+html.tiny .overlay .btn{min-height:40px;font-size:13px}
+html.tiny .overlay .btn.big{min-height:52px;font-size:18px}
+html.tiny .arm{max-width:min(100%,280px)}
+html.tiny .alist{grid-template-columns:1fr}
+/* réglages après essais */
+html.flex .overlay .bar,html.flex .overlay .zview>.center-text:has(+.bar),html.cover .overlay .bar,html.cover .overlay .zview>.center-text:has(+.bar),html.tiny .overlay .bar,html.tiny .overlay .zview>.center-text:has(+.bar){display:none}
+html.flex .overlay .ladder{transform:scale(.8);transform-origin:center}
+html.cover .overlay .zctl>.btn.primary.big,html.tiny .overlay .zctl>.btn.primary.big,html.cover .overlay .zview>.btn.primary.big,html.tiny .overlay .zview>.btn.primary.big{position:static;box-shadow:none}
+html.cover .overlay .row:has(.stepper)>:first-child,html.tiny .overlay .row:has(.stepper)>:first-child{display:none}
+html.cover .overlay .row:has(.stepper),html.tiny .overlay .row:has(.stepper){justify-content:center}
+html.cover .overlay .stage,html.tiny .overlay .stage{padding:6px}
+html.cover .overlay .seg button,html.tiny .overlay .seg button{padding:6px 4px;font-size:13px}
+html.flex .overlay .dial{width:min(100%,140px,26vh)}
+html.flex .overlay .zview .center-text .num{font-size:30px!important}
+html.flex .overlay .zview .center-text{font-size:13px}
+html.cover .overlay .zview .center-text .num{font-size:32px!important}
 
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -1683,7 +1747,7 @@ function lineChart(key,unit){
 /* ---------- Armure : une pièce de plus à chaque séance validée ---------- */
 const ARM=[{n:"Heaume",k:3,i:"helm"},{n:"Gorgerin",k:6,i:"gorg"},{n:"Épaulières",k:9,i:"sho"},{n:"Plastron",k:12,i:"chest"},{n:"Brassards",k:15,i:"arm"},{n:"Gantelets",k:18,i:"fist"},{n:"Écu",i:"shield",g:["abc",30],s:"30 tours d'ABC",t:"30 tours d'ABC en une séance"},{n:"Kettlebell",i:"bell",g:["press",100],s:"100 reps de press",t:"100 reps de press en une séance"}];
 const ARM_TITLE="Chevalier de l'Armor";
-const armorCount=()=>done().length+libSessions().length;
+const armorCount=()=>done().length;
 const armKg=()=>{const s=done().find(x=>x.press>=100);return Math.round(s?.pressLoad||P.pressLoad||12)};
 const armOn=a=>a.g?best(a.g[0])>=a.g[1]:armorCount()>=a.k;
 function armorHtml(){
@@ -1692,7 +1756,7 @@ function armorHtml(){
   const svg=`<canvas class="arm${full?" full":""}" width="${ARMIMG.w+48}" height="${ARMIMG.h+48}" data-s="${ARM.map(st).join(",")}" data-kg="${armKg()}" role="img" aria-label="Armure : ${got} pièces sur ${ARM.length}"></canvas>`;
   let pct=100,msg="";
   if(nx){if(nx.g){const b=best(nx.g[0]);pct=Math.min(100,Math.round(100*b/nx.g[1]));msg=`<strong>Prochaine : ${nx.n}</strong><br><span class="amu">${nx.t}<br>Ton record : ${b}/${nx.g[1]}</span>`}else{const prev=ARM[ni-1]?.k||0,left=nx.k-n;pct=Math.round(100*(n-prev)/(nx.k-prev));msg=`<strong>Prochaine : ${nx.n}</strong><br><span class="amu">encore ${left} séance${left>1?"s":""}</span>`}}
-  return `<section class="block"><h2>Mon armure</h2><div class="panel armp"><div class="armr"><div class="armi"><div class="armn"><b class="num">${n}</b><span>Armor</span></div><div class="abar" aria-hidden="true"><i style="width:${pct}%"></i></div>${nx?`<p class="small">${msg}</p>`:`<p class="small"><strong>Armure complète</strong><br><span class="atitle">${ARM_TITLE}</span><br><span class="amu">Chaque séance ajoute +1 Armor.</span></p><div class="abtn"><button class="btn" data-arm="win">Revoir la victoire</button><button class="btn" data-arm="medal">Ma médaille</button></div>`}${svg}<ul class="alist">${ARM.map((a,i)=>`<li class="${st(a,i)}"><b>${on[i]?"✓":"·"}</b><span>${a.n}${a.g&&!on[i]?`<small class="ahint">${a.s}</small>`:""}</span></li>`).join("")}</ul></div></div></div></section>`;
+  return `<section class="block"><h2>Mon armure</h2><div class="panel armp"><div class="armr"><div class="armi"><div class="armn"><b class="num">${n}</b><span>Armor</span></div><div class="abar" aria-hidden="true"><i style="width:${pct}%"></i></div>${nx?`<p class="small">${msg}</p>`:`<p class="small"><strong>Armure complète</strong><br><span class="atitle">${ARM_TITLE}</span><br><span class="amu">Chaque séance d'ABF ajoute +1 Armor (pas le renfo).</span></p><div class="abtn"><button class="btn" data-arm="win">Revoir la victoire</button><button class="btn" data-arm="medal">Ma médaille</button></div>`}${svg}<ul class="alist">${ARM.map((a,i)=>`<li class="${st(a,i)}"><b>${on[i]?"✓":"·"}</b><span>${a.n}${a.g&&!on[i]?`<small class="ahint">${a.s}</small>`:""}</span></li>`).join("")}</ul></div></div></div></section>`;
  }
 function viewProgress(){
  const all=done(),sum=f=>all.reduce((a,s)=>a+f(s),0),ton=sum(tonnage);
@@ -1759,7 +1823,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 63</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 65</p></div></section>`;
 }
 
 function viewGuide(){
@@ -2021,7 +2085,16 @@ function drawRun(){
   }
   h+=camBtn("abc")+nextBtn;
  }
- $("#run").innerHTML=h+"</div></div>";tick();
+ $("#run").innerHTML=h+"</div></div>";zones();tick();
+}
+// Sépare l'écran en deux zones : affichage (haut) et commandes (bas). Sans effet visuel hors mode Flex / grand écran.
+function zones(){
+ const inn=document.querySelector("#run .inner");if(!inn)return;
+ const kids=[...inn.children];let i=kids.length;
+ while(i>2&&kids[i-1].matches(".btn,.btns,.camrow"))i--;
+ const view=document.createElement("div"),ctl=document.createElement("div");view.className="zview";ctl.className="zctl";
+ kids.slice(0,i).forEach(k=>view.appendChild(k));kids.slice(i).forEach(k=>ctl.appendChild(k));
+ inn.append(view,ctl);
 }
 const blockDone=k=>k==="press"?pressReps()>=run.press.target[0]:run.abc.rounds>=run.abc.target[0];
 function tick(){
@@ -5525,6 +5598,35 @@ setTimeout(camReturn,800);
    const l=document.createElement("a");l.href=url;l.download="armure-complete.png";document.body.appendChild(l);l.click();l.remove()}});
  const chk=()=>{try{if(ARM.every(armOn)&&!info()&&!document.getElementById("win")&&!document.querySelector(".overlay")&&!document.getElementById("sheet")?.children.length)win()}catch{}};
  scan();setInterval(chk,1500);try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch{}
+})();
+
+/* ---------- Galaxy Z Flip : posture, plier/déplier, fenêtres ---------- */
+(function(){
+ const root=document.documentElement,mq=q=>{try{return matchMedia(q).matches}catch{return false}};
+ let tm=0;
+ const upd=()=>{
+  const flex=mq("(device-posture: folded)")||mq("(vertical-viewport-segments: 2)")||/[?&]flex=1/.test(location.search);
+  const w=innerWidth,h=innerHeight,r=w/h;
+  root.classList.toggle("flex",flex);
+  root.classList.toggle("cover",w<=520&&r>=.8&&r<=1.25&&!flex);
+  root.classList.toggle("tallscr",r<=.5&&h>=700&&!flex);
+  root.classList.toggle("tiny",w<=340||h<=420);
+ };
+ const settle=()=>{
+  upd();
+  // plier / déplier : rien ne se redessine, on remet seulement à l'heure et on relance ce qui s'est mis en pause
+  try{if(run&&$("#run").firstChild)tick()}catch{}
+  try{if(typeof CAM!=="undefined"&&CAM?.video?.paused)CAM.video.play().catch(()=>{})}catch{}
+ };
+ addEventListener("resize",()=>{upd();clearTimeout(tm);tm=setTimeout(settle,250)});
+ addEventListener("orientationchange",()=>setTimeout(settle,300));
+ try{matchMedia("(device-posture: folded)").addEventListener("change",settle)}catch{}
+ try{navigator.devicePosture?.addEventListener("change",settle)}catch{}
+ // la séance est enregistrée dès que l'application passe en arrière-plan ou se ferme
+ const keep=()=>{try{if(run&&$("#run").firstChild)saveRun()}catch{}};
+ addEventListener("pagehide",keep);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)keep();else settle()});
+ upd();
 })();
 
 </script>
