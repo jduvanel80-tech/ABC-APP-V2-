@@ -695,12 +695,7 @@ html body .dvb{width:22px;height:44px;padding:0;display:flex;align-items:center;
 .doneb .kn{width:44px;height:44px;margin-left:auto;flex:none;border-radius:50%}
 .wm{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 0 12px;opacity:.5}
 .wm .wmlogo{width:72px;height:auto}
-#splash{position:fixed;inset:0;z-index:200;background:#181D20;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
-#splash img{width:min(36vw,150px);height:auto}
-#splash p{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:#fff;margin:0}
-#splash.out{opacity:0;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#splash{transition:none}}
-
+@media (prefers-reduced-motion:reduce){
 #camtest{position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--ink);padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;overflow:auto}
 #camtest .ct-top{display:flex;align-items:center;justify-content:space-between}
 #camtest .ct-sp{height:min(56vw,236px);flex:none}
@@ -1482,7 +1477,7 @@ function doneBanner(title){
 const relDay=d=>{const k=Math.round((parseDay(d)-parseDay(today()))/864e5);return k===0?"aujourd'hui":k===1?"demain":k===-1?"hier":k>1?`dans ${k} jours`:`il y a ${-k} jours`};
 // Défilement des séances passées et à venir, avec des flèches de chaque côté de la carte du jour.
 function dayNav(tb){
- const {items,t}=calItems(),all=items.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.kind==="abf"?-1:1);
+ const {items,t}=calItems(730),all=items.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.kind==="abf"?-1:1);
  const past=all.filter(i=>i.done&&i.date<t),fut=all.filter(i=>!i.done&&i.date>t);
  HOFF=clamp(HOFF,-past.length,fut.length);HDATE=null;
  let body=tb,cap="Aujourd'hui";
@@ -1698,7 +1693,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 26</p></div></section>`;
 }
 
 function viewGuide(){
@@ -2261,9 +2256,9 @@ function abfPlan(){
   let d=dateOf(p.week,p.day);if(d<cursor)d=cursor;cursor=addDays(d,1);out.push({date:d,done:false,txt,w:p.week,d:p.day})}
  return out;
 }
-function calItems(){
- const t=today(),m0=monday(t),last=addDays(m0,27),items=[];
- const add=(date,kind,o)=>{if(date>=m0&&date<=last)items.push({date,kind,...o})};
+function calItems(back=0){
+ const t=today(),m0=monday(t),last=addDays(m0,27),lo=addDays(m0,-back),items=[];
+ const add=(date,kind,o)=>{if(date>=lo&&date<=last)items.push({date,kind,...o})};
  if(!P.off?.abf)abfPlan().forEach(a=>add(a.date,"abf",{done:a.done,txt:a.txt,w:a.w,d:a.d}));
  const abfOn=new Set(items.filter(i=>i.kind==="abf").map(i=>i.date)),h=libSessions("force"),c=libCfg(progOf("force"));
  h.forEach(s=>add(s.date,"force",{done:true,v:s.v==="B"?"B":"A",txt:Array.isArray(s.ex)&&s.ex.some(e=>Array.isArray(e.sets))?forceLoads(s.ex):"Séance faite",diff:s.difficulty,ex:Array.isArray(s.ex)&&s.ex.some(e=>Array.isArray(e.sets))?s.ex:null}));
@@ -2445,7 +2440,7 @@ if(act==="x-unshift"){const a=[...(P.shifts||[])];if(!a.length)return;a.pop();P.
   else{const f=unshiftD(t);if(f===null)return toast("Cette séance a déjà été déplacée : utilise « Décaler à un autre jour »");add=[f]}
   return ask("Tout décaler d'un jour ?","Cette séance et toutes les suivantes (ABF et renfo) avancent d'un jour. Les séances déjà faites ne bougent pas.","Décaler d'un jour",()=>{P.shifts=[...(P.shifts||[]),...add].slice(-60);saveProfile();forceRender();toast("Tout est décalé d'un jour")})}
  if(act==="x-fmove"){let d=addDays(today(),1);for(let i=0;i<8&&(abfDay(d)||forceOn(d));i++)d=addDays(d,1);libSet("force","mv",{from:today(),to:d});forceRender();toast("Séance décalée au "+fmtDay(d,true));return}
- if(act==="x-hday"){const {items,t}=calItems(),all=items.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.kind==="abf"?-1:1),dd=el.dataset.date;
+ if(act==="x-hday"){const {items,t}=calItems(730),all=items.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.kind==="abf"?-1:1),dd=el.dataset.date;
   const past=all.filter(i=>i.done&&i.date<t),fut=all.filter(i=>!i.done&&i.date>t);
   HOFF=dd===t?0:dd<t?-(past.length-past.findIndex(i=>i.date===dd)):fut.findIndex(i=>i.date===dd)+1;
   forceRender();window.scrollTo(0,0);return}
@@ -5375,15 +5370,7 @@ function camReturn(){
 }
 setTimeout(camReturn,800);
 
-/* Écran de lancement : le logo une seconde, puis fondu */
 (function navShield(){try{const i=document.querySelector("nav.tabs a .ico");if(i)i.innerHTML=`<img src="${LOGO_SRC}" alt="">`}catch{}})();
-(function splash(){
- try{if(sessionStorage.getItem("abf-splash"))return;sessionStorage.setItem("abf-splash","1")}catch{}
- const s=document.createElement("div");s.id="splash";s.setAttribute("aria-hidden","true");s.innerHTML=`<img src="${LOGO_SRC}" alt=""><p>Armor Building Formula</p>`;
- document.body.appendChild(s);
- const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
- setTimeout(()=>{s.classList.add("out");setTimeout(()=>s.remove(),calm?0:450)},calm?500:950);
-})();
 
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body>
