@@ -99,7 +99,7 @@
       swing: { up: 0.5, down: 0.15 }, press: { up: 0.85, down: 0.45 },
     }[kind];
     const act = p => { const a = p.sL, b = p.sR; if (a && b) return a.h >= b.h ? a : b; return a || b; };
-    let state = "down", ema = null, lastEnd = -9, t0 = null, acc = null, asc = true;
+    let state = "down", ema = null, lastEnd = -9, t0 = null, acc = null, asc = true, tUp = 0, done = false;
     const fresh = t => ({ start: t, peak: 0, peakT: t, lean: 0, hipAng: 180, minKnee: 180, wd: 0, dist: 0, tilt: null, tuck: null, over: null, hMin: 9, hMax: -9, asym: 0, drop: 9, elbow: 0 });
     const reps = [];
     return {
@@ -118,11 +118,17 @@
         if (p.heel != null) { acc.hMin = Math.min(acc.hMin, p.heel); acc.hMax = Math.max(acc.hMax, p.heel); }
         if (asc) acc.dist = Math.max(acc.dist, s.dist);                      // montée : kettlebell près du corps ?
         if (ema > cfg.up * 0.9 && s.wd != null) acc.wd = Math.max(acc.wd, s.wd);   // en haut : poignet droit ?
-        if (state === "down" && ema > cfg.up && t - lastEnd > 0.35) state = "up";
-        if (state === "up" && ema < cfg.down) {
-          state = "down"; acc.end = t; acc.dur = t - acc.start; lastEnd = t; t0 = t;
+        if (state === "down" && ema > cfg.up && t - lastEnd > 0.35) { state = "up"; tUp = t; done = false; }
+        const finish = () => {
+          acc.end = t; acc.dur = t - acc.start;
           acc.dbg = `poignet ${Math.round(acc.wd)}°, avant-bras ${acc.tilt == null ? "-" : Math.round(acc.tilt)}°, coude ${acc.tuck == null ? "-" : acc.tuck.toFixed(2)}, écart ${acc.dist.toFixed(2)}, genoux ${Math.round(acc.minKnee)}°, épaule ${acc.over == null ? "-" : acc.over.toFixed(2)}, talons ${acc.hMax > acc.hMin ? (acc.hMax - acc.hMin).toFixed(2) : "-"}`;
-          reps.push(acc); const r = acc; acc = null; asc = true; return r;
+          reps.push(acc); return acc;
+        };
+        // Clean : la rep est comptée à l'arrivée en position d'appui (quand la kettlebell se pose), pas à la descente.
+        if (kind === "clean" && state === "up" && !done && t - tUp >= 0.3) { done = true; return finish(); }
+        if (state === "up" && ema < cfg.down) {
+          state = "down"; lastEnd = t; t0 = t;
+          const r = done ? null : finish(); acc = null; asc = true; return r;
         }
         return null;
       },
