@@ -710,6 +710,9 @@ html body .dvb{width:22px;height:44px;padding:0;display:flex;align-items:center;
 #camtest .ct-log{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 #camtest .ct-log li{border-top:1px solid var(--line);padding:6px 0;font-size:15px}
 #campip.test{left:50%;right:auto;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));bottom:auto;width:min(40vw,170px);aspect-ratio:3/4;z-index:96}
+.hero .kn-c{width:34px;height:34px;flex:none;border-radius:50%;display:block}
+nav.tabs a:first-child .ico img{width:26px;height:26px;display:block;object-fit:contain}
+nav.tabs a:first-child:not([aria-current="page"]) .ico img{opacity:.6}
 
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -1434,7 +1437,7 @@ function restCard(all,n){
 }
 function viewToday(){
  const n=nextSlot(),run=store.get(RUNKEY),all=done();
- let h=`<header class="top hq"><div><div class="hbrand">${brandImg("lg")}<h1>@@T@@</h1></div><div class="muted">@@S@@</div></div>@@Q@@</header><div class="stack">`;
+ let h=`<header class="top hq"><div><h1>@@T@@</h1><div class="muted">@@S@@</div></div>@@Q@@</header><div class="stack">`;
  if(run){h+=`<div class="note"><strong>Séance en cours : semaine ${run.week}, jour ${run.day}</strong><div class="btns"><button class="btn primary" data-act="resume">Reprendre la séance</button><button class="btn" data-act="abandon">Abandonner</button></div></div>`}
  h+=vacNote()+extraCard();
  const hh=h;h="";TLINKS="";
@@ -1442,7 +1445,7 @@ function viewToday(){
  if(!abfOff&&n&&Math.round((parseDay(dateOf(n.week,n.day))-parseDay(today()))/864e5)<=0){
   const t=targetOf(n.week,n.day),date=dateOf(n.week,n.day),diff=Math.round((parseDay(date)-parseDay(today()))/864e5);
   const when=diff===0?"Aujourd'hui":diff===1?"Demain":diff>1?`Dans ${diff} jours`:`En attente depuis ${-diff} jour${diff<-1?"s":""}`;
-  h+=`<div class="hero k-abf"><div><div class="row between"><span class="pill abf">ABF</span>${sourceTag(t)}</div><div class="hrow"><div class="hlab">${diff===0?"Armor Building · séance du jour":when}</div><div class="hwk">Semaine ${n.week} · jour ${n.day}</div></div><h2 class="${orderLabel[n.order].length<6?"one":""}">${orderLabel[n.order]}</h2>${diff<0?`<div class="muted">Prévue ${esc(fmtDay(date,true))}</div>`:""}</div>
+  h+=`<div class="hero k-abf"><div><div class="row between">${brandImg("kn kn-c",KNIGHT_SRC)}${sourceTag(t)}</div><div class="hrow"><div class="hlab">${diff===0?"Armor Building · séance du jour":when}</div><div class="hwk">Semaine ${n.week} · jour ${n.day}</div></div><h2 class="${orderLabel[n.order].length<6?"one":""}">${orderLabel[n.order]}</h2>${diff<0?`<div class="muted">Prévue ${esc(fmtDay(date,true))}</div>`:""}</div>
   ${targetRows(t,n.order)}${abfFlow()}${t.why?`<p class="small">${esc(t.why)}</p>`:""}${extraHint(n.week,n.day)}
   ${n.week===7&&n.day===2||n.week===8&&n.day===2?'<p><strong>Séance objectif du programme.</strong></p>':""}
   ${abfProg()}
@@ -5259,6 +5262,7 @@ function camReturn(){
 setTimeout(camReturn,800);
 
 /* Écran de lancement : le logo une seconde, puis fondu */
+(function navShield(){try{const i=document.querySelector("nav.tabs a .ico");if(i)i.innerHTML=`<img src="${LOGO_SRC}" alt="">`}catch{}})();
 (function splash(){
  try{if(sessionStorage.getItem("abf-splash"))return;sessionStorage.setItem("abf-splash","1")}catch{}
  const s=document.createElement("div");s.id="splash";s.setAttribute("aria-hidden","true");s.innerHTML=`<img src="${LOGO_SRC}" alt=""><p>Armor Building Formula</p>`;
@@ -5268,6 +5272,5 @@ setTimeout(camReturn,800);
 })();
 
 </script>
-<script>if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
-</body>
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body>
 </html>
