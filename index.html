@@ -734,13 +734,17 @@ nav.tabs a:first-child:not([aria-current="page"]) .ico img{opacity:.7}
 #coachfig .btn{width:100%}
 
 .hero.stamped{position:relative;overflow:hidden}
-.hero.stamped .stmp{position:absolute;right:var(--sx,30px);top:var(--sy,100px);width:160px;display:block;transform:rotate(var(--sr)) scale(var(--ss,1));transform-origin:center;pointer-events:none;z-index:2;filter:drop-shadow(0 5px 5px rgba(0,0,0,.35))}
-.hero.stamped .wmk{display:block;width:160px;height:auto}
-.hero.stamped .stx{position:absolute;right:-22px;bottom:-22px;white-space:nowrap;display:flex;flex-direction:row;align-items:baseline;gap:10px;line-height:1;padding:0 6px;color:#FF5427;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px rgba(0,0,0,.85)) drop-shadow(0 0 4px rgba(0,0,0,.5));background:none}
-.hero.stamped .stx b{font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:.14em;text-transform:uppercase}
+.hero.stamped .stmp{position:absolute;right:22px;top:var(--cy,140px);width:160px;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:100% 0;transform:rotate(var(--sr)) scale(.32);z-index:2;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
+.hero.stamped .stmp:not(.placed){visibility:hidden}
+.hero.stamped .stmp.placed{transition:transform .5s cubic-bezier(.3,1,.5,1),top .5s ease,right .5s ease}
+.hero.stamped .stmp.open{right:var(--sx,40px);top:var(--sy,110px);transform:rotate(var(--sr)) scale(var(--ss,1))}
+.hero.stamped .wmk{display:block;width:160px;height:183px;aspect-ratio:440/502}
+.hero.stamped .stx{position:absolute;right:-22px;bottom:-22px;white-space:nowrap;display:flex;flex-direction:row;align-items:baseline;gap:10px;line-height:1;padding:0 6px;color:#FF5427;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px rgba(0,0,0,.85)) drop-shadow(0 0 4px rgba(0,0,0,.5));transform-origin:100% 100%;transform:scale(1.55);transition:transform .5s ease}
+.hero.stamped .stmp.open .stx{transform:none}
 .hero.stamped .stx i{font-family:var(--display);font-style:normal;font-weight:800;font-size:54px;letter-spacing:-.01em}
-@media (prefers-reduced-motion:no-preference){.hero.stamped .stmp{animation:stmp .4s cubic-bezier(.3,1.6,.5,1) both}}
-@keyframes stmp{from{transform:rotate(var(--sr)) scale(calc(var(--ss,1)*1.9));opacity:0}to{transform:rotate(var(--sr)) scale(var(--ss,1));opacity:1}}
+@media (prefers-reduced-motion:no-preference){.hero.stamped .stmp.fresh{animation:stmp .4s cubic-bezier(.3,1,.5,1) backwards}}
+@media (prefers-reduced-motion:reduce){.hero.stamped .stmp.placed,.hero.stamped .stx{transition:none}}
+@keyframes stmp{from{transform:rotate(var(--sr)) scale(calc(var(--ss,1)*1.25));opacity:0}}
 /* armure */
 .armp{background:linear-gradient(165deg,#0F1316,#1D242A);border:1px solid #2E363D;color:#EEF1F3;position:relative;overflow:hidden;padding:16px}
 .armp::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 48% at 70% 46%,rgba(255,112,30,.30),transparent 72%),radial-gradient(40% 20% at 70% 100%,rgba(255,138,42,.22),transparent 70%)}
@@ -1510,9 +1514,12 @@ function doneBanner(title){
  const n=weekDays().filter(x=>x.on).length;
  const msg=n>=4?`${n} séances cette semaine, c'est du solide`:n===3?"Trois séances cette semaine, belle régularité":n===2?"Deuxième séance de la semaine, tu es lancé":"Première séance de la semaine, c'est parti";
  return `<div class="doneb"><svg class="chk" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><div><strong>${esc(title)}</strong><span class="small">${esc(msg)}</span></div>${brandImg("kn",KNIGHT_SRC)}</div>`}
-const stampHtml=(seed,kind)=>{let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);const r=()=>(h=Math.imul(h^h>>>15,2246822507)+1013904223|0,((h>>>0)%1000)/1000);r();
- const sx=Math.round(62+r()*24),sy=Math.round(kind==="today"?70+r()*34:96+r()*34),sr=((r()<.5?-1:1)*(3+r()*11)).toFixed(1),ss=(.95+r()*.12).toFixed(2);
- return `<span class="stmp" style="--sx:${sx}px;--sy:${sy}px;--sr:${sr}deg;--ss:${ss}" role="img" aria-label="Plus un Armor"><img class="wmk" src="${LOGO_SRC}" alt="" aria-hidden="true"><span class="stx"><i>+1</i></span></span>`};
+const STAMP_KEY="armor-stamps";
+const stampSeen=s=>{try{return JSON.parse(localStorage.getItem(STAMP_KEY)||"[]").includes(s)}catch{return false}};
+const stampMark=s=>{try{const l=JSON.parse(localStorage.getItem(STAMP_KEY)||"[]");if(!l.includes(s)){l.push(s);localStorage.setItem(STAMP_KEY,JSON.stringify(l.slice(-400)))}}catch{}};
+const stampHtml=(seed,kind)=>{const fresh=kind==="today"&&!stampSeen(String(seed));let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);const r=()=>(h=Math.imul(h^h>>>15,2246822507)+1013904223|0,((h>>>0)%1000)/1000);r();
+ const rx=r().toFixed(3),ry=r().toFixed(3),sx=Math.round(6+r()*36),sy=Math.round(10+r()*60),sr=((r()<.5?-1:1)*(3+r()*11)).toFixed(1),ss=(.95+r()*.12).toFixed(2);
+ return `<span class="stmp${fresh?" fresh open":""}" data-seed="${esc(String(seed))}" data-rx="${rx}" data-ry="${ry}" tabindex="0" style="--sx:${sx}px;--sy:${sy}px;--sr:${sr}deg;--ss:${ss}" role="button" aria-label="Plus un Armor, toucher pour agrandir ou réduire"><img class="wmk" src="${LOGO_SRC}" alt="" aria-hidden="true"><span class="stx"><i>+1</i></span></span>`};
 const relDay=d=>{const k=Math.round((parseDay(d)-parseDay(today()))/864e5);return k===0?"aujourd'hui":k===1?"demain":k===-1?"hier":k>1?`dans ${k} jours`:`il y a ${-k} jours`};
 // Défilement des séances passées et à venir, avec des flèches de chaque côté de la carte du jour.
 function dayNav(tb){
@@ -1756,7 +1763,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 47</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 50</p></div></section>`;
 }
 
 function viewGuide(){
@@ -5434,6 +5441,26 @@ function camReturn(){
 setTimeout(camReturn,800);
 
 (function navShield(){try{const i=document.querySelector("nav.tabs a .ico");if(i)i.innerHTML=`<img src="${LOGO_SRC}" alt="">`}catch{}})();
+
+/* Tampon « +1 » : grand à l'arrivée, puis réduit dans le coin ; un toucher l'agrandit ou le réduit. */
+(function stampUi(){
+ const U=el=>{const a=el.querySelector(".wmk").getBoundingClientRect(),b=el.querySelector(".stx").getBoundingClientRect();return {l:Math.min(a.left,b.left),r:Math.max(a.right,b.right),t:Math.min(a.top,b.top),b:Math.max(a.bottom,b.bottom)}};
+ const place=el=>{const h=el.closest(".hero");if(!h)return;const hr=h.getBoundingClientRect(),ct=h.clientTop,cl=h.clientLeft,M=28;
+  const rs=h.querySelector(".rsum");let cy=140;if(rs){const r=rs.getBoundingClientRect();cy=r.top-hr.top-ct+r.height/2-22}
+  el.style.setProperty("--cy",Math.round(cy)+"px");
+  const ti=h.querySelector(".doneb strong, h2"),tt=ti?ti.getBoundingClientRect().top-hr.top-ct:20,rx=+el.dataset.rx||0,ry=+el.dataset.ry||0;
+  let sx=30+rx*30,sy=Math.max(tt-6+ry*50,30);
+  const was=el.classList.contains("open"),tr=el.style.transition,an=el.style.animation;el.style.transition="none";el.style.animation="none";el.classList.add("open");
+  for(let i=0;i<3;i++){el.style.setProperty("--sx",sx+"px");el.style.setProperty("--sy",sy+"px");const u=U(el),L=hr.left+cl+M,R=hr.right-cl-M,T=hr.top+ct+M,B=hr.bottom-M;let dx=0,dy=0;if(u.r>R)dx=R-u.r;if(u.l+dx<L)dx=L-u.l;if(u.b>B)dy=B-u.b;if(u.t+dy<T)dy=T-u.t;if(!dx&&!dy)break;sx-=dx;sy+=dy}
+  void el.offsetWidth;if(!was)el.classList.remove("open");el.style.transition=tr;el.style.animation=an;el.classList.add("placed")};
+ const shrink=el=>{place(el);el.classList.remove("open")};
+ const scan=()=>{document.querySelectorAll(".stmp").forEach(el=>{if(!el.classList.contains("placed"))place(el);if(el.classList.contains("fresh")&&!el.__t){el.__t=setTimeout(()=>{el.classList.remove("fresh");stampMark(el.dataset.seed);shrink(el)},2600)}})};
+ try{new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}catch{}
+ const tog=el=>{clearTimeout(el.__t);if(el.classList.contains("fresh")){el.classList.remove("fresh");stampMark(el.dataset.seed)}place(el);if(el.classList.toggle("open"))el.__t=setTimeout(()=>shrink(el),4000)};
+ document.addEventListener("click",e=>{const el=e.target.closest?.(".stmp");if(el){e.preventDefault();tog(el)}});
+ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("stmp")){e.preventDefault();tog(e.target)}});
+ scan();try{document.fonts?.ready.then(()=>document.querySelectorAll(".stmp").forEach(place))}catch{};addEventListener("resize",()=>document.querySelectorAll(".stmp").forEach(place))
+})();
 
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body>
