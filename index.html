@@ -729,6 +729,16 @@ nav.tabs a:first-child:not([aria-current="page"]) .ico img{opacity:.7}
 .ct-tip b{display:block;font-size:15px}.ct-tip span{display:block;font-size:13px;opacity:.85;margin-top:2px}
 .seg.wrap{flex-wrap:wrap}.ct-log small{display:block;font-size:11px;opacity:.7;margin-top:1px}
 
+.ct-log small.dbg{display:none}.ct-log.showdbg small.dbg{display:block}
+.ct-tip .btn{margin-top:8px;width:100%}
+#coachcard .btn{margin-top:6px}
+#coachfig{position:fixed;inset:0;z-index:400;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#coachfig .cf-in{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--bg,#fff);color:var(--ink,#181D20);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#coachfig h3,.cfig h3{margin:0 0 6px;font-size:17px}
+.cfig p{margin:0 0 8px;font-size:14px;line-height:1.4}
+.cfig svg{display:block;margin:6px 0 10px;color:var(--ink,#181D20)}
+#coachfig .btn{width:100%}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1340,6 +1350,63 @@ const FIG=(()=>{
 const PAD_FIG={"Rotation externe couché sur le côté":"Rotation d’Épaule au Sol","Extension de poignet excentrique":"wflex","Élévations latérales haltères":"Élévations Latérales","Oiseau buste penché haltères":"Oiseau Buste Penché","Relevés de genoux suspendu":"Relevés de Genoux Suspendu","Cossack squat":"Squat Cosaque","Trot sur place":"jog","Pas chassés":"shuffle","Balanciers de jambe":"Balanciers de Jambe","Fentes latérales":"Fente de Côté","Grandes fentes avec rotation":"Le Grand Étirement","Dos rond, dos creux":"stancat","Rotations du buste":"twist","Cercles de bras":"cars","Pompes d'omoplates à la grille":"wallscap","Rotations d'épaules, coudes pliés":"rotsh","Genou vers la grille":"kneewall","Montées sur les pointes":"calf","Petits rebonds":"hop","Cercles doux des poignets":"wrist","Flexions et extensions des poignets":"wflex","Rotations des avant-bras":"wrot","Saut d'allègement et déplacements":"split"};
 const figFor=(name,size="",two=false)=>{if(Object.hasOwn(PAD_FIG,name)){const k=PAD_FIG[name];return `<span class="fig ${size}">${FIG.keys.includes(k)?FIG.svg(k,false,name):drawPose(k)}</span>`}const pose=String(name).replace(/, côté (gauche|droit)$/,"");if(typeof ART!=="undefined"&&ART[pose])return `<span class="fig ${size}">${drawPose(pose,/droit$/.test(name))}</span>`;const s=FIG.svg(FIG.keyOf(name),two||/2 KB|double KB/i.test(name),name);return s?`<span class="fig ${size}">${s}</span>`:""};
 
+// Schémas de technique : bonhomme de profil (il regarde vers la droite) + kettlebell orange.
+const FIGPOSE={
+ swingA:{h:[44,76],s:[78,56],hd:[88,50],k:[56,102],a:[52,128],e:[84,74],w:[88,92],kb:[90,104]},
+ swingB:{h:[38,82],s:[76,66],hd:[86,62],k:[54,106],a:[52,128],e:[62,82],w:[48,98],kb:[40,106]},
+ swingC:{h:[58,74],s:[58,36],hd:[58,22],k:[58,102],a:[58,128],e:[76,38],w:[94,38],kb:[104,40]},
+ cleanB:{h:[58,74],s:[58,36],hd:[58,22],k:[58,102],a:[58,128],e:[54,60],w:[66,50],kb:[72,58]},
+ rack:{h:[58,74],s:[58,36],hd:[58,22],k:[58,102],a:[58,128],e:[58,62],w:[64,42],kb:[72,46]},
+ pressB:{h:[58,74],s:[58,36],hd:[58,22],k:[58,102],a:[58,128],e:[62,46],w:[64,26],kb:[72,28]},
+ top:{h:[58,74],s:[58,36],hd:[52,22],k:[58,102],a:[58,128],e:[66,10],w:[66,-12],kb:[66,-24]},
+ topBad:{h:[58,74],s:[46,38],hd:[34,28],k:[56,102],a:[58,128],e:[56,12],w:[60,-12],kb:[60,-24]},
+ snatchB:{h:[58,74],s:[58,36],hd:[58,22],k:[58,102],a:[58,128],e:[74,36],w:[62,40],kb:[66,50]},
+};
+function figBody(p,bad){
+ const L=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+ const col=bad?"#D93636":"currentColor";
+ return `<g stroke="${col}" stroke-width="4" stroke-linecap="round" fill="none">${L(p.a,[p.a[0]+14,p.a[1]])}${L(p.a,p.k)}${L(p.k,p.h)}${L(p.h,p.s)}${L(p.s,p.e)}${L(p.e,p.w)}<circle cx="${p.hd[0]}" cy="${p.hd[1]}" r="9" stroke-width="3.5"/></g>`+
+  `<path d="M${p.kb[0]-6} ${p.kb[1]-7}a6 7 0 0 1 12 0" stroke="#F57C20" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="${p.kb[0]}" cy="${p.kb[1]+2}" r="10" fill="#F57C20"/>`;
+}
+function figRow(items){
+ const n=items.length,CW=130,W=n*CW;
+ const ys=items.flatMap(it=>{const q=it.raw?{...FIGPOSE.top,...(it.q||{})}:FIGPOSE[it.p];return[q.hd[1]-10,q.kb[1]-17,q.w[1]-4]}),ty=10-Math.min(...ys),gy=130+ty,H=gy+52;
+ let g="";
+ items.forEach((it,i)=>{
+  g+=`<g transform="translate(${i*CW+5},${ty})">${it.raw||figBody(FIGPOSE[it.p],it.bad)}</g>`+
+   it.cap.split("|").map((t,j)=>`<text x="${i*CW+CW/2}" y="${gy+22+j*14}" text-anchor="middle" font-size="11" fill="${it.bad?"#D93636":"currentColor"}">${t}</text>`).join("");
+ });
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Schéma du mouvement"><line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="currentColor" stroke-opacity=".25"/>${g}</svg>`;
+}
+function figWrist(){
+ const kb=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#F57C20"/>`;
+ const good=`<g stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"><line x1="50" y1="150" x2="50" y2="82"/><line x1="50" y1="82" x2="50" y2="62"/></g>${kb(66,80)}`;
+ const bad=`<g stroke="#D93636" stroke-width="6" stroke-linecap="round" fill="none"><line x1="50" y1="150" x2="50" y2="82"/><line x1="50" y1="82" x2="32" y2="62"/></g>${kb(66,92)}`;
+ return `<svg viewBox="0 20 390 190" width="100%" role="img" aria-label="Poignet droit ou plié"><g transform="translate(70,0)">${good}</g><g transform="translate(250,0)">${bad}</g>
+ <text x="120" y="176" text-anchor="middle" font-size="11" fill="currentColor">Bien : poignet droit</text><text x="120" y="190" text-anchor="middle" font-size="11" fill="currentColor">dans l'axe du bras</text>
+ <text x="300" y="176" text-anchor="middle" font-size="11" fill="#D93636">Pas bien : poignet</text><text x="300" y="190" text-anchor="middle" font-size="11" fill="#D93636">plié en arrière</text></svg>`;
+}
+function figPath(){
+ const body=`<g stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"><line x1="60" y1="170" x2="60" y2="140"/><line x1="60" y1="140" x2="60" y2="100"/><line x1="60" y1="100" x2="60" y2="62"/><circle cx="60" cy="48" r="9" stroke-width="3.5"/></g>`;
+ const g=`<g transform="translate(0,0)">${body}<path d="M68 130C72 112 72 90 68 72" stroke="#2BB673" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="70" cy="70" r="9" fill="#F57C20"/></g>`;
+ const b=`<g transform="translate(120,0)">${body}<path d="M68 130C118 118 118 92 76 72" stroke="#D93636" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="76" cy="70" r="9" fill="#F57C20"/></g>`;
+ return `<svg viewBox="0 30 390 190" width="100%" role="img" aria-label="Chemin de la kettlebell, près ou loin du corps"><line x1="0" y1="172" x2="390" y2="172" stroke="currentColor" stroke-opacity=".25"/><g transform="translate(60,0)">${g}${b}</g>
+ <text x="120" y="190" text-anchor="middle" font-size="11" fill="currentColor">Bien : elle monte</text><text x="120" y="204" text-anchor="middle" font-size="11" fill="currentColor">collée à ton corps</text>
+ <text x="260" y="190" text-anchor="middle" font-size="11" fill="#D93636">Pas bien : elle part</text><text x="260" y="204" text-anchor="middle" font-size="11" fill="#D93636">loin devant toi</text></svg>`;
+}
+const COACHFIG={
+ swing:{t:"Le swing",txt:"Une charnière de hanches : tu pousses les fesses en arrière, puis tu te redresses d'un coup. Les bras ne font que guider.",svg:()=>figRow([{p:"swingA",cap:"Départ : la kettlebell|est devant toi"},{p:"swingB",cap:"Elle passe entre|tes jambes"},{p:"swingC",cap:"Tu te redresses : elle|monte à l'épaule"}])},
+ clean:{t:"Le clean (de la descente à l'épaule)",txt:"La kettlebell monte collée à ton corps puis se pose sur ton avant-bras, le coude contre le ventre.",svg:()=>figRow([{p:"swingB",cap:"Départ : entre|les jambes"},{p:"cleanB",cap:"Elle monte collée|à ton ventre"},{p:"rack",cap:"Arrivée : sur le bras,|coude au ventre"}])},
+ press:{t:"Le press (pousser au-dessus de la tête)",txt:"Tout le corps est serré : fesses, ventre, jambes droites. Seul le bras pousse, droit vers le plafond.",svg:()=>figRow([{p:"rack",cap:"Départ : kettlebell|sur l'épaule"},{p:"pressB",cap:"Tu pousses|droit vers le haut"},{p:"top",cap:"Fin : bras tendu,|corps bien droit"}])+figRow([{p:"top",cap:"Bien : corps droit,|fesses serrées"},{p:"topBad",bad:1,cap:"Pas bien : le dos|se creuse en arrière"},{p:"top",raw:figBody({...FIGPOSE.top,k:[70,100],h:[62,74]},1),q:{},bad:1,cap:"Pas bien : les genoux|plient"}])},
+ snatch:{t:"Le snatch (du sol jusqu'au-dessus de la tête)",txt:"Comme un swing, mais la kettlebell continue : elle monte collée au corps et finit juste au-dessus de l'épaule, bras tendu.",svg:()=>figRow([{p:"swingB",cap:"Départ : entre|les jambes"},{p:"snatchB",cap:"Elle monte collée|à ton corps"},{p:"top",cap:"Fin : bras tendu|au-dessus de l'épaule"}])},
+ poignet:{t:"Le poignet",txt:"Ton poignet reste dans le prolongement de ton avant-bras. S'il plie, la kettlebell tire dessus.",svg:figWrist},
+ loin:{t:"Le chemin de la kettlebell",txt:"Plus elle reste près de toi, moins elle tire sur tes bras et ton dos.",svg:figPath},
+};
+const FLAWFIG={poignet:"poignet",loin:"loin",rack:"clean",devant:"snatch",hinge:"swing",bras:"swing",hanches:"swing",talons:"swing",cambre:"press",jambes:"press"};
+function coachFigHtml(id){const f=COACHFIG[id];return f?`<div class="cfig"><h3>${f.t}</h3><p>${f.txt}</p>${f.svg()}</div>`:""}
+function coachFigOpen(flaw){const id=FLAWFIG[flaw]||flaw;const h=coachFigHtml(id);if(!h)return;let el=document.getElementById("coachfig");if(!el){el=document.createElement("div");el.id="coachfig";document.body.appendChild(el)}
+ el.innerHTML=`<div class="cf-in">${h}<button class="btn" data-act="coach-figclose">Fermer</button></div>`;el.style.display="flex"}
+
 /* ---------- éléments communs ---------- */
 const KB_COLORS={12:["#1F6FD6","#fff"],16:["#F2BD0F","#171B20"],20:["#7B4BC4","#fff"],24:["#17874C","#fff"],28:["#E06A0C","#171B20"],32:["#C92A2A","#fff"]};
 const kbColor=kg=>KB_COLORS[clamp(Math.floor((kg-12)/4)*4+12,12,32)];
@@ -1646,6 +1713,7 @@ function viewGuide(){
  <details><summary>Front squat : le mouvement propre</summary><ul class="cues"><li>Coudes devant, poitrine haute, buste droit.</li><li>Assieds-toi entre les talons, hanches sous les genoux.</li><li>Talons au sol, genoux vers l'extérieur.</li><li>Respire dans le ventre et gaine avant de descendre.</li></ul></details>
  <details><summary>Clean : le mouvement propre</summary><ul class="cues"><li>Les hanches lancent la kettlebell, pas les bras.</li><li>Elle reste près du corps et se pose en rack sans claquer.</li><li>Termine debout, fessiers serrés.</li></ul></details>
  <details><summary>Ce que la caméra surveille (mode Coach technique)</summary><ul class="cues"><li>Clean : poignet cassé, rack (coude collé, avant-bras vertical), kettlebell proche du corps.</li><li>Press : poignet cassé, dos cambré, coup de jambes.</li><li>Swing : charnière (pas un squat), hanches verrouillées, fin à hauteur d'épaule, talons au sol.</li><li>Snatch : poignet cassé, kettlebell proche du corps, arrivée au-dessus de l'épaule, talons au sol.</li><li>Pose le téléphone de profil, à 2 ou 3 m.</li></ul></details></div></section>
+ <section class="block"><h2>Les mouvements en images</h2><div class="panel">${["swing","clean","press","snatch","poignet","loin"].map(k=>`<details><summary>${COACHFIG[k].t}</summary>${coachFigHtml(k)}</details>`).join("")}</div></section>
  <section class="block"><h2>Guide express</h2><div class="panel">
  ${one?`<details><summary>ABC à une KB : un tour</summary><ul class="cues"><li>Gauche : clean et press. Change de main. Droite : clean et press. Puis 2 front squats, KB d'un côté.</li><li>Pose la KB et relâche bras et jambes.</li><li>Recommence en commençant à droite, puis 2 front squats.</li></ul></details>
  <details><summary>Clean à une KB</summary><ul class="cues"><li>Un swing qui finit en rack, KB devant l'épaule.</li><li>Lance la KB entre les jambes, les hanches font le travail.</li><li>Bras souple, poignet droit.</li></ul></details>
@@ -4979,7 +5047,7 @@ function camCoachCard(S){
  if(P.coach===false||!S||!S.n)return;
  const C=S.top?Reps.COACH[S.top]:null;
  let el=document.getElementById("coachcard");if(!el){el=document.createElement("div");el.id="coachcard";document.body.appendChild(el)}
- el.innerHTML=`<div class="cc-h"><strong>Coach</strong><span>${S.clean}/${S.n} reps propres</span></div>`+(C?`<p class="cc-t">À corriger : ${C.short}</p><p>${C.why}</p><ul>${C.how.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p class="cc-t">Série propre.</p><p>Garde la même tension à chaque rep.</p>`)+`<button class="btn" data-act="coach-close">OK</button>`;
+ el.innerHTML=`<div class="cc-h"><strong>Coach</strong><span>${S.clean}/${S.n} reps propres</span></div>`+(C?`<p class="cc-t">À corriger : ${C.short}</p><p>${C.why}</p><ul>${C.how.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p class="cc-t">Série propre.</p><p>Garde la même tension à chaque rep.</p>`)+(C&&FLAWFIG[S.top]?`<button class="btn" data-act="coach-fig" data-k="${S.top}">Voir le schéma</button>`:"")+`<button class="btn" data-act="coach-close">OK</button>`;
  el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display="none"},25000);
 }
 function camBadge(t,sub){if(CAMTEST&&t==="…")sub=sub==="repos"?"en attente":sub;const b=document.querySelector("#campip .cb");if(b)b.innerHTML=`<b>${t}</b>${sub?`<i>${sub}</i>`:""}`}
@@ -5077,16 +5145,16 @@ function camTestRender(){
  <div class="seg wrap">${[["tclean","Clean"],["tpress","Press"],["tswing","Swing"],["tsnatch","Arraché"],["abc","ABC"]].map(([m,l])=>`<button data-act="camt-mode" data-m="${m}" aria-pressed="${T.mode===m}">${l}</button>`).join("")}</div>
  ${ab?`<div class="seg"><button data-act="camt-kb" data-k="2" aria-pressed="${T.kb===2}">2 kettlebells</button><button data-act="camt-kb" data-k="1" aria-pressed="${T.kb===1}">1 kettlebell</button></div>`:""}
  <div class="ct-n"><b>${T.n}</b><span>${ab?"tours":"reps"} comptés</span></div>
- ${T.tip?`<div class="ct-tip"><b>${T.tip.say}</b><span>${T.tip.how[0]}</span></div>`:""}
- <ul class="ct-log">${T.log.slice(-6).reverse().map(l=>`<li>${l}</li>`).join("")||"<li class='muted'>Fais ta première répétition devant la caméra.</li>"}</ul>
+ ${T.tip?`<div class="ct-tip"><b>${T.tip.say}</b><span>${T.tip.how[0]}</span>${T.tipKey&&FLAWFIG[T.tipKey]?`<button class="btn" data-act="coach-fig" data-k="${T.tipKey}">Voir le schéma</button>`:""}</div>`:""}
+ <ul class="ct-log${T.dbg?" showdbg":""}">${T.log.slice(-6).reverse().map(l=>`<li>${l}</li>`).join("")||"<li class='muted'>Fais ta première répétition devant la caméra.</li>"}</ul>
  <p class="small muted">${ab?"Un tour = 2 cleans, 1 press, 3 front squats. Il est compté après le dernier squat.":"Pose le téléphone de profil, à 2 ou 3 m, corps entier visible, kettlebell côté caméra. Une rep est comptée quand la kettlebell monte puis redescend."}</p>
- <div class="btns"><button class="btn" data-act="camt-reset">Remettre à zéro</button></div>`;
+ <div class="btns"><button class="btn" data-act="camt-reset">Remettre à zéro</button><button class="btn" data-act="camt-dbg">${T.dbg?"Masquer":"Afficher"} les mesures</button></div>`;
 }
 function camTestRep(c,rep,flaws){
  const T=CAMTEST;T.n++;
  const dur=rep.dur?` · ${rep.dur.toFixed(1)} s`:"";
- T.log.push(`${T.n}. ${flaws.length?"⚠ "+flaws.map(x=>Reps.COACH[x]?.short||x).join(", "):"✓ propre"}${dur}${rep.dbg?`<small>${rep.dbg}</small>`:""}`);
- const k=Reps.cue(flaws);T.tip=k?Reps.COACH[k]:null;
+ T.log.push(`${T.n}. ${flaws.length?"⚠ "+flaws.map(x=>Reps.COACH[x]?.short||x).join(", "):"✓ propre"}${dur}${rep.dbg?`<small class="dbg">${rep.dbg}</small>`:""}`);
+ const k=Reps.cue(flaws);T.tip=k?Reps.COACH[k]:null;T.tipKey=k;
  camSay(camCue(flaws,T.n));camTestRender();
 }
 function camTestAction(act,el){
@@ -5097,6 +5165,7 @@ function camTestAction(act,el){
  if(act==="camt-face"){try{localStorage.setItem("abf-camface",el.dataset.f)}catch{}const keep=T;CAM&&(CAM.on=false);try{CAM?.stream?.getTracks().forEach(t=>t.stop())}catch{}if(CAM){clearInterval(CAM.timer);CAM=null}document.getElementById("campip")?.remove();CAMTEST=keep;camTestRender();camToggle().then(()=>{if(!CAM){CAMTEST=null;document.getElementById("camtest")?.remove()}else document.getElementById("campip")?.classList.add("test")});return}
  if(act==="camt-mode"){T.mode=el.dataset.m;T.n=0;T.log=[];if(CAM){CAM.key=null;CAM.counter=null}return camTestRender()}
  if(act==="camt-kb"){T.kb=+el.dataset.k;T.n=0;T.log=[];if(CAM){CAM.key=null;CAM.counter=null}return camTestRender()}
+ if(act==="camt-dbg"){T.dbg=!T.dbg;return camTestRender()}
  if(act==="camt-reset"){T.n=0;T.log=[];if(CAM){CAM.key=null;CAM.counter=null}return camTestRender()}
 }
 
@@ -5158,6 +5227,8 @@ document.addEventListener("click",e=>{
  const tab=e.target.closest("nav.tabs a");if(tab&&tab.getAttribute("href")===location.hash){e.preventDefault();return window.scrollTo({top:0,behavior:"smooth"})}
  const el=e.target.closest("[data-act]");if(!el)return;
  const act=el.dataset.act,w=+el.dataset.w,d=+el.dataset.d,c=el.dataset.c?+el.dataset.c:P.cycle;
+ if(act==="coach-fig")return coachFigOpen(el.dataset.k);
+ if(act==="coach-figclose"){const cf=document.getElementById("coachfig");if(cf)cf.style.display="none";return}
  if(act==="coach-close"){const cc=document.getElementById("coachcard");if(cc)cc.style.display="none";return}
  if(act.startsWith("camt-"))return camTestAction(act,el);
  if(act.startsWith("x-"))return xAction(act,el);
