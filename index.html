@@ -795,7 +795,7 @@ html.tallscr .overlay .zctl .btns:has(>:only-child){grid-template-columns:1fr}
 
 /* Mode Flex (plié à moitié) : affichage en haut, commandes en bas, le pli reste libre */
 html.flex .overlay{overflow:hidden}
-html.flex .overlay .inner{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:0;padding:8px 18px 12px;max-width:none}
+html.flex .overlay .inner:has(>.zctl){height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:0;padding:8px 18px 12px;max-width:none}
 html.flex .overlay .zview{display:flex;flex-direction:column;gap:10px;grid-row:1;min-height:0;overflow-y:auto;padding-bottom:22px;overscroll-behavior:contain}
 html.flex .overlay .zctl{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;grid-row:2;min-height:0;overflow-y:auto;padding-top:22px;overscroll-behavior:contain}
 html.flex .overlay .zctl>.btn.primary.big{position:static;box-shadow:none;min-height:72px;font-size:24px}
@@ -839,6 +839,14 @@ html.flex .overlay .dial{width:min(100%,140px,26vh)}
 html.flex .overlay .zview .center-text .num{font-size:30px!important}
 html.flex .overlay .zview .center-text{font-size:13px}
 html.cover .overlay .zview .center-text .num{font-size:32px!important}
+
+/* mobilité, étirements, padel, WOD : mêmes zones que l'ABF */
+html.flex .overlay .ctl,html.tallscr .overlay .ctl{position:static;box-shadow:none;background:none;margin-top:0;display:flex;flex-direction:column;gap:10px}
+html.flex .overlay .ctl>.btn.primary.big,html.tallscr .overlay .ctl>.btn.primary.big{min-height:72px}
+html.flex .overlay .ctl .btns,html.tallscr .overlay .ctl .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.flex .overlay .zview .wz,html.flex .overlay .zview .after{display:none}
+html.cover .overlay .zview .after{display:none}
+html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.big{position:static;box-shadow:none}
 
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -1823,7 +1831,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 65</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 66</p></div></section>`;
 }
 
 function viewGuide(){
@@ -2089,9 +2097,10 @@ function drawRun(){
 }
 // Sépare l'écran en deux zones : affichage (haut) et commandes (bas). Sans effet visuel hors mode Flex / grand écran.
 function zones(){
- const inn=document.querySelector("#run .inner");if(!inn)return;
+ const inn=document.querySelector("#run .inner");if(!inn||inn.querySelector(":scope>.zview"))return;
  const kids=[...inn.children];let i=kids.length;
- while(i>2&&kids[i-1].matches(".btn,.btns,.camrow"))i--;
+ while(i>2&&kids[i-1].matches(".btn,.btns,.camrow,.ctl,p.small,p.muted"))i--;
+ if(i>=kids.length)return;
  const view=document.createElement("div"),ctl=document.createElement("div");view.className="zview";ctl.className="zctl";
  kids.slice(0,i).forEach(k=>view.appendChild(k));kids.slice(i).forEach(k=>ctl.appendChild(k));
  inn.append(view,ctl);
@@ -2498,7 +2507,7 @@ function xDraw(){
  const cur=s.k==="rest"?nx:s;
  const side=s.change!=null&&X.started&&!X.prep&&f?xSide(s,f):null;if(side)xHalf=side.i;
  let h=`<div class="overlay ${w?"ov-mob":X.var?"ov-ren":"ov-abf"}"><div class="inner"><div class="row between"><h2 style="margin:0">${esc(p.name)}</h2><button class="btn link" data-act="x-quit">${w||X.extra?"Fermer":"Réduire"}</button></div>`;
- if(!X.started&&w){$("#run").innerHTML=h+wuIntro()+"</div></div>";return}
+ if(!X.started&&w){$("#run").innerHTML=h+wuIntro()+"</div></div>";zones();return}
  h+=`<div class="small muted">${w||X.extra?(s.group||""):X.var?`Renfo ${X.var}`:kgText(p,X.kg)}${at?`${(w||X.extra)&&!s.group?"":", "}étape ${at} sur ${count}`:""}</div><div class="bar"><i style="width:${X.i/X.steps.length*100}%"></i></div>`;
  if(!X.started){h+=`<div class="stage"><div>Première étape</div>${figFor(s.name)}<div class="num reps">${esc(s.name)}</div>${s.reps?`<div class="num huge">${s.reps}</div>reps`:""}</div><button class="btn primary big" data-act="x-go">Lancer la séance</button><p class="small muted center-text">10 secondes de préparation. ${X.auto?"Tout s'enchaîne ensuite seul.":"Tu valides chaque série ; les repos s'enchaînent seuls."} Garde l'écran allumé et le son activé.</p>`}
  else{
@@ -2515,7 +2524,7 @@ function xDraw(){
   else h+=`<div class="ctl"><button class="btn primary big" data-act="x-pause">${f.paused?"Reprendre":"Pause"}</button><div class="btns">${w&&!prep&&(s.k==="work"||s.ready)&&!s.final?'<button class="btn" data-act="x-skipmove">Passer cet exercice</button>':""}<button class="btn" data-act="x-next">${prep?"Commencer maintenant":s.final?"Commencer la séance":s.ready?"Je suis prêt":rest?"Passer le repos":"Fini, passer à la suite"}</button></div></div><button class="btn" data-act="x-more">Ajouter 15 secondes</button>`;
   h+=`<div class="btns"><button class="btn" data-act="x-back" ${X.i?"":"disabled"}>Étape précédente</button>${w?(X.then?'<button class="btn" data-act="x-skip">Passer l\'échauffement</button>':""):'<button class="btn" data-act="x-end">Terminer et noter</button>'}</div>`;
  }
- $("#run").innerHTML=h+"</div></div>";xLast=null;
+ $("#run").innerHTML=h+"</div></div>";zones();xLast=null;
 }
 function xTick(){
  if(!X||!X.started||!$("#run").firstChild)return;
@@ -3708,7 +3717,7 @@ function wIntro(){
  ${cool?`<p><strong>WOD terminé.</strong> Environ ${min} minutes d'étirements pour ce que tu viens de travailler : ${esc(wZoneText(list.map(s=>s.zone).filter(Boolean)))}.</p>`
   :`<p>Environ ${min} minutes, préparées pour ce WOD : ${esc(wZoneText(wZones(w).slice(0,4)))}. Les mouvements s'enchaînent seuls.</p>`}
  <button class="btn primary big" data-act="${cool?"wod-cool":"wod-warm"}">${cool?"Lancer le retour au calme":"Lancer l'échauffement"}</button>
- <button class="btn" data-act="${cool?"wod-note":"wod-skipwarm"}">${cool?"Passer et noter mon WOD":"Passer, aller au WOD"}</button>${wList(list)}</div></div>`;
+ <button class="btn" data-act="${cool?"wod-note":"wod-skipwarm"}">${cool?"Passer et noter mon WOD":"Passer, aller au WOD"}</button>${wList(list)}</div></div>`;zones();
 }
 function wDraw(){
  if(WS.view)return wIntro();
@@ -3734,7 +3743,7 @@ function wDraw(){
   <button class="btn primary big" data-act="wod-count">${u} fini${u==="Série"?"e":""}</button>
   <div class="btns"><button class="btn" data-act="wod-uncount" ${k?"":"disabled"}>Annuler un</button><button class="btn" data-act="wod-pause">${WS.paused?"Reprendre":"Pause"}</button><button class="btn" data-act="wod-end">${n?"Arrêter et noter":"Terminer et noter"}</button></div>`;
  }
- $("#run").innerHTML=h+"</div></div>";
+ $("#run").innerHTML=h+"</div></div>";zones();
 }
 function wTick(){
  if(!WS||WS.view||!$("#run").firstChild)return;
