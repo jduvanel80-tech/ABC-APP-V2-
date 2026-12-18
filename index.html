@@ -711,8 +711,8 @@ html body .dvb{width:22px;height:44px;padding:0;display:flex;align-items:center;
 #camtest .ct-log li{border-top:1px solid var(--line);padding:6px 0;font-size:15px}
 #campip.test{left:50%;right:auto;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));bottom:auto;width:min(40vw,170px);aspect-ratio:3/4;z-index:96}
 .hero .kn-c{width:34px;height:34px;flex:none;border-radius:50%;display:block}
-nav.tabs a:first-child .ico img{width:26px;height:26px;display:block;object-fit:contain}
-nav.tabs a:first-child:not([aria-current="page"]) .ico img{opacity:.6}
+nav.tabs a:first-child .ico img{width:28px;height:28px;display:block;object-fit:contain}
+nav.tabs a:first-child:not([aria-current="page"]) .ico img{opacity:.7}
 
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -1445,7 +1445,7 @@ function viewToday(){
  if(!abfOff&&n&&Math.round((parseDay(dateOf(n.week,n.day))-parseDay(today()))/864e5)<=0){
   const t=targetOf(n.week,n.day),date=dateOf(n.week,n.day),diff=Math.round((parseDay(date)-parseDay(today()))/864e5);
   const when=diff===0?"Aujourd'hui":diff===1?"Demain":diff>1?`Dans ${diff} jours`:`En attente depuis ${-diff} jour${diff<-1?"s":""}`;
-  h+=`<div class="hero k-abf"><div><div class="row between">${brandImg("kn kn-c",KNIGHT_SRC)}${sourceTag(t)}</div><div class="hrow"><div class="hlab">${diff===0?"Armor Building · séance du jour":when}</div><div class="hwk">Semaine ${n.week} · jour ${n.day}</div></div><h2 class="${orderLabel[n.order].length<6?"one":""}">${orderLabel[n.order]}</h2>${diff<0?`<div class="muted">Prévue ${esc(fmtDay(date,true))}</div>`:""}</div>
+  h+=`<div class="hero k-abf"><div><div class="row between"><span class="pill abf">ABF</span>${sourceTag(t)}</div><div class="hrow"><div class="hlab">${diff===0?"Armor Building · séance du jour":when}</div><div class="hwk">Semaine ${n.week} · jour ${n.day}</div></div><h2 class="${orderLabel[n.order].length<6?"one":""}">${orderLabel[n.order]}</h2>${diff<0?`<div class="muted">Prévue ${esc(fmtDay(date,true))}</div>`:""}</div>
   ${targetRows(t,n.order)}${abfFlow()}${t.why?`<p class="small">${esc(t.why)}</p>`:""}${extraHint(n.week,n.day)}
   ${n.week===7&&n.day===2||n.week===8&&n.day===2?'<p><strong>Séance objectif du programme.</strong></p>':""}
   ${abfProg()}
@@ -5034,6 +5034,7 @@ function camTestRender(){
  const T=CAMTEST;if(!T)return;const ab=T.mode==="abc";
  el.innerHTML=`<div class="ct-top"><strong>Test caméra</strong><button class="btn" data-act="camt-close">Fermer</button></div>
  <div class="ct-sp"></div>
+ <div class="seg"><button data-act="camt-face" data-f="environment" aria-pressed="${camFace()==="environment"}">Caméra arrière</button><button data-act="camt-face" data-f="user" aria-pressed="${camFace()==="user"}">Caméra avant</button></div>
  <div class="seg"><button data-act="camt-mode" data-m="press" aria-pressed="${!ab}">Press</button><button data-act="camt-mode" data-m="abc" aria-pressed="${ab}">ABC complet</button></div>
  ${ab?`<div class="seg"><button data-act="camt-kb" data-k="2" aria-pressed="${T.kb===2}">2 kettlebells</button><button data-act="camt-kb" data-k="1" aria-pressed="${T.kb===1}">1 kettlebell</button></div>`:""}
  <div class="ct-n"><b>${T.n}</b><span>${ab?"tours":"reps"} comptés</span></div>
@@ -5053,6 +5054,7 @@ function camTestAction(act,el){
  if(act==="camt-open")return camTestOpen();
  if(!T)return;
  if(act==="camt-close")return camStop();
+ if(act==="camt-face"){try{localStorage.setItem("abf-camface",el.dataset.f)}catch{}const keep=T;CAM&&(CAM.on=false);try{CAM?.stream?.getTracks().forEach(t=>t.stop())}catch{}if(CAM){clearInterval(CAM.timer);CAM=null}document.getElementById("campip")?.remove();CAMTEST=keep;camTestRender();camToggle().then(()=>{if(!CAM){CAMTEST=null;document.getElementById("camtest")?.remove()}else document.getElementById("campip")?.classList.add("test")});return}
  if(act==="camt-mode"){T.mode=el.dataset.m;T.n=0;T.log=[];if(CAM){CAM.key=null;CAM.counter=null}return camTestRender()}
  if(act==="camt-kb"){T.kb=+el.dataset.k;T.n=0;T.log=[];if(CAM){CAM.key=null;CAM.counter=null}return camTestRender()}
  if(act==="camt-reset"){T.n=0;T.log=[];if(CAM){CAM.key=null;CAM.counter=null}return camTestRender()}
