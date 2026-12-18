@@ -714,6 +714,21 @@ html body .dvb{width:22px;height:44px;padding:0;display:flex;align-items:center;
 nav.tabs a:first-child .ico img{width:28px;height:28px;display:block;object-fit:contain}
 nav.tabs a:first-child:not([aria-current="page"]) .ico img{opacity:.7}
 
+#coachcue{position:fixed;left:10px;right:calc(24vw + 22px);right:calc(min(24vw,100px) + 22px);bottom:calc(14px + env(safe-area-inset-bottom));z-index:200;display:none;padding:10px 12px;border-radius:14px;background:#181D20;color:#fff;font-family:system-ui,sans-serif}
+#coachcue b{display:block;font-size:16px;line-height:1.2}
+#coachcue span{display:block;font-size:13px;opacity:.85;margin-top:3px;line-height:1.3}
+#coachcue.bad{border-left:5px solid #F57C20}#coachcue.good{border-left:5px solid #2BB673}
+#coachcard{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:300;display:none;padding:14px 16px;border-radius:16px;background:#181D20;color:#fff;font-family:system-ui,sans-serif;border-left:5px solid #F57C20}
+#coachcard .cc-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+#coachcard .cc-h span{font-size:13px;opacity:.8}
+#coachcard .cc-t{font-weight:700;font-size:16px;margin:4px 0}
+#coachcard p{margin:2px 0;font-size:14px;line-height:1.35}
+#coachcard ul{margin:6px 0 10px;padding-left:18px;font-size:14px;line-height:1.4}
+#coachcard .btn{width:100%}
+.ct-tip{margin:8px 0;padding:8px 10px;border-left:4px solid #F57C20;background:rgba(255,255,255,.08);border-radius:8px;text-align:left}
+.ct-tip b{display:block;font-size:15px}.ct-tip span{display:block;font-size:13px;opacity:.85;margin-top:2px}
+.seg.wrap{flex-wrap:wrap}.ct-log small{display:block;font-size:11px;opacity:.7;margin-top:1px}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -761,7 +776,7 @@ const kbTxt=(kg,n)=>`${n===1?1:2} × ${kg} kg`;
 
 /* ---------- state ---------- */
 const nextMonday=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return iso(d)};
-const defaultProfile=()=>({startDate:"2026-11-30",spacing:"lmv",pressLoad:12,abcLoad:12,cycle:1,interval:60,sound:true,soundKind:"classic",bigTouch:false,kbCount:2,auto:true,warmup:true,extras:true,bench:true,pullMax:14,gap:5,swap:5,quotes:true,myQuotes:[],repSec:4,setupSec:10,blockRest:90,
+const defaultProfile=()=>({startDate:"2026-11-30",spacing:"lmv",pressLoad:12,abcLoad:12,cycle:1,interval:60,sound:true,coach:true,soundKind:"classic",bigTouch:false,kbCount:2,auto:true,warmup:true,extras:true,bench:true,pullMax:14,gap:5,swap:5,quotes:true,myQuotes:[],repSec:4,setupSec:10,blockRest:90,
  restShort:30,restMid:60,restLong:120,heavy:false,pressSets:[],padelOff:[],forceDays:[2,4,6],overrides:{},goals:[],plans:[],progs:[],off:{},vacs:[],measures:[],dismissed:{},updatedAt:0});
 let docs={};           // id -> document (profile, c1-w1d1, …)
 let P=defaultProfile();
@@ -1603,6 +1618,7 @@ function viewMore(){
  ${gapField("s-gap")}${swapField("s-swap")}
  <p class="small muted">Vaut pour les échauffements, le padel et les WOD (échauffement, EMOM, retour au calme). Les intervalles et le Tabata gardent leurs repos. La mobilité a son propre réglage.</p>
  <label class="field">Signaux sonores<select data-set="sound" id="s-sound">${opts([["true","Activés"],["false","Coupés"]],P.sound)}</select></label>
+ <label class="field">Coach de mouvement (caméra)<select data-set="coach" id="s-coach">${opts([["true","Activé : conseils à l'écran et à la voix"],["false","Coupé"]],P.coach!==false)}</select></label>
  <label class="field">Type de son<select data-set="soundKind" id="s-snd">${opts([["classic","Classique, bips nets"],["soft","Doux, son arrondi"],["bell","Cloche, très doux"]],P.soundKind||"classic")}</select></label></div>
  <button class="btn" data-act="x-snd">Écouter le son</button>
  ${extraSettings()}
@@ -1611,7 +1627,7 @@ function viewMore(){
  <label class="field">Taille des boutons<select data-set="bigTouch" id="s-big">${opts([["false","Normale"],["true","Grosses touches (salle de sport)"]],P.bigTouch===true)}</select></label>
  <label class="field">Avant chaque séance<select data-set="warmup" id="s-warm">${opts([["true","Proposer l'échauffement guidé"],["false","Aller directement à la séance"]],P.warmup!==false)}</select></label></div></section>
  <section class="block"><h2>Mes données</h2><div class="panel stack"><p class="small" id="sync">${syncText()}</p>
- <div class="btns"><button class="btn" data-act="export-sessions">Exporter les séances (CSV)</button><button class="btn" data-act="export-measures">Exporter les mesures (CSV)</button><button class="btn" data-act="export-lib">Exporter les autres entraînements (CSV)</button><button class="btn" data-act="export-wod">Exporter le cardio (CSV)</button>${camAvail()?'<button class="btn" data-act="camt-open">Tester la caméra</button>':""}<button class="btn" data-act="export-json">Sauvegarde complète</button><button class="btn" data-act="import-open">Restaurer une sauvegarde</button></div>
+ <div class="btns"><button class="btn" data-act="export-sessions">Exporter les séances (CSV)</button><button class="btn" data-act="export-measures">Exporter les mesures (CSV)</button><button class="btn" data-act="export-lib">Exporter les autres entraînements (CSV)</button><button class="btn" data-act="export-wod">Exporter le cardio (CSV)</button>${camAvail()?'<button class="btn" data-act="camt-open">Coach technique (caméra)</button>':""}<button class="btn" data-act="export-json">Sauvegarde complète</button><button class="btn" data-act="import-open">Restaurer une sauvegarde</button></div>
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
@@ -1625,6 +1641,11 @@ function viewGuide(){
  <section class="block"><h2>Les mouvements en images</h2><div class="panel stack">
  <h3>Armor Building Formula</h3>${gallery(["Clean","Press","Front squat"],!one)}
  <details><summary>Échauffement</summary>${gallery([...new Set([...wuSteps("both"),...wuSteps("press")].filter(s=>s.k==="work"&&!/tour/i.test(s.name)).map(s=>s.name.replace(/, (côté|bras) (gauche|droit)$/,"")))])}</details></div></section>
+ <section class="block"><h2>Les standards de Pavel</h2><div class="panel">
+ <details><summary>Press : le mouvement propre</summary><ul class="cues"><li>Serre les fessiers et rentre le ventre avant de pousser.</li><li>Pousse droit vers le plafond, côtes basses, sans te cambrer.</li><li>Bras complètement tendu en haut, biceps près de l'oreille.</li><li>Serre fort la poignée : la tension monte dans tout le corps.</li></ul></details>
+ <details><summary>Front squat : le mouvement propre</summary><ul class="cues"><li>Coudes devant, poitrine haute, buste droit.</li><li>Assieds-toi entre les talons, hanches sous les genoux.</li><li>Talons au sol, genoux vers l'extérieur.</li><li>Respire dans le ventre et gaine avant de descendre.</li></ul></details>
+ <details><summary>Clean : le mouvement propre</summary><ul class="cues"><li>Les hanches lancent la kettlebell, pas les bras.</li><li>Elle reste près du corps et se pose en rack sans claquer.</li><li>Termine debout, fessiers serrés.</li></ul></details>
+ <details><summary>Ce que la caméra surveille (mode Coach technique)</summary><ul class="cues"><li>Clean : poignet cassé, rack (coude collé, avant-bras vertical), kettlebell proche du corps.</li><li>Press : poignet cassé, dos cambré, coup de jambes.</li><li>Swing : charnière (pas un squat), hanches verrouillées, fin à hauteur d'épaule, talons au sol.</li><li>Snatch : poignet cassé, kettlebell proche du corps, arrivée au-dessus de l'épaule, talons au sol.</li><li>Pose le téléphone de profil, à 2 ou 3 m.</li></ul></details></div></section>
  <section class="block"><h2>Guide express</h2><div class="panel">
  ${one?`<details><summary>ABC à une KB : un tour</summary><ul class="cues"><li>Gauche : clean et press. Change de main. Droite : clean et press. Puis 2 front squats, KB d'un côté.</li><li>Pose la KB et relâche bras et jambes.</li><li>Recommence en commençant à droite, puis 2 front squats.</li></ul></details>
  <details><summary>Clean à une KB</summary><ul class="cues"><li>Un swing qui finit en rack, KB devant l'épaule.</li><li>Lance la KB entre les jambes, les hanches font le travail.</li><li>Bras souple, poignet droit.</li></ul></details>
@@ -4934,7 +4955,7 @@ function camBtn(){if(!camAvail())return"";const f=camFace();
 const camLoad=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("fichier introuvable : "+src));document.head.appendChild(s)});
 function camSay(t){try{if(!P.sound)return;const u=new SpeechSynthesisUtterance(String(t));u.lang="fr-FR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
 function camCtx(){
- if(CAMTEST){const one=CAMTEST.kb===1,ab=CAMTEST.mode==="abc";return ab?{key:"t",mode:"abc",fm:"abc",goal:1,kb:one?1:2}:{key:"t",mode:"press",fm:"press",goal:999}}
+ if(CAMTEST){const one=CAMTEST.kb===1,ab=CAMTEST.mode==="abc";return ab?{key:"t",mode:"abc",fm:"abc",goal:1,kb:one?1:2}:{key:"t"+CAMTEST.mode,mode:"tech",kind:CAMTEST.mode.slice(1),fm:CAMTEST.mode,goal:999}}
  if(!run||run.next||editingSets)return null;
  const k=run.blocks[run.i];
  if(k==="press"){const p=run.press;if(!p||p.n>=p.sets.length||p.restEnd>Date.now())return null;
@@ -4942,6 +4963,24 @@ function camCtx(){
   const cur=p.sets[p.n],two=kbOf(run)===1;return{key:"p"+p.n+":"+cur,mode:"press",fm:"press",goal:cur*(two?2:1)}}
  const a=run.abc;if(!a||!a.startAt||a.stopped||a.pausedAt||elapsed()<0)return null;
  const one=kbOf(run)===1;return{key:"a"+a.rounds,mode:"abc",fm:"abc",goal:1,kb:one?1:2}
+}
+let COACHT=null;
+function camCue(f,n){
+ const key=Reps.cue(f),C=key?Reps.COACH[key]:null;
+ const on=P.coach!==false;
+ let el=document.getElementById("coachcue");if(!el){el=document.createElement("div");el.id="coachcue";document.body.appendChild(el)}
+ if(on){el.className=C?"bad":"good";el.innerHTML=C?`<b>${C.say}</b><span>${C.how[0]}</span>`:`<b>Propre</b><span>Belle répétition, garde la même tension.</span>`;el.style.display="block";clearTimeout(COACHT);COACHT=setTimeout(()=>{el.style.display="none"},C?6500:2200)}
+ let say=n!=null?String(n):"";
+ if(on&&C&&CAM&&(CAM.lastCue!==key||(CAM.ev||n||0)%3===0)){say+=(say?". ":"")+C.say;CAM.lastCue=key}
+ else if(!C&&CAM)CAM.lastCue=null;
+ return say;
+}
+function camCoachCard(S){
+ if(P.coach===false||!S||!S.n)return;
+ const C=S.top?Reps.COACH[S.top]:null;
+ let el=document.getElementById("coachcard");if(!el){el=document.createElement("div");el.id="coachcard";document.body.appendChild(el)}
+ el.innerHTML=`<div class="cc-h"><strong>Coach</strong><span>${S.clean}/${S.n} reps propres</span></div>`+(C?`<p class="cc-t">À corriger : ${C.short}</p><p>${C.why}</p><ul>${C.how.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p class="cc-t">Série propre.</p><p>Garde la même tension à chaque rep.</p>`)+`<button class="btn" data-act="coach-close">OK</button>`;
+ el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display="none"},25000);
 }
 function camBadge(t,sub){if(CAMTEST&&t==="…")sub=sub==="repos"?"en attente":sub;const b=document.querySelector("#campip .cb");if(b)b.innerHTML=`<b>${t}</b>${sub?`<i>${sub}</i>`:""}`}
 function camStop(){
@@ -4989,7 +5028,7 @@ function camTick(){
  const c=camCtx(),now=Date.now();
  if(CAM.restUntil>now){camBadge(Math.ceil((CAM.restUntil-now)/1000),"repos");return}
  if(!c){CAM.key=null;camBadge("…",run.blocks[run.i]==="abc"&&!(run.abc?.startAt)?"lance le minuteur":"repos");return}
- if(c.key!==CAM.key){CAM.key=c.key;CAM.counter=c.mode==="abc"?Reps.makeComplex(c.kb):Reps.makeCounter(c.mode);CAM.ev=0;CAM.setReps=[];CAM.ctx=c}
+ if(c.key!==CAM.key){CAM.key=c.key;CAM.counter=c.mode==="abc"?Reps.makeComplex(c.kb):c.mode==="tech"?Reps.makeTech(c.kind):Reps.makeCounter(c.mode);CAM.ev=0;CAM.setReps=[];CAM.ctx=c}
  if(c.mode==="abc"){const g=CAM.counter.prog;camBadge(`${g.squat}/${g.S}`,`ABC · press ${g.press}/${g.P} · squats`)}else camBadge(`${CAM.ev}/${c.goal}`,"press")
 }
 function camResults(r){
@@ -5004,8 +5043,8 @@ function camResults(r){
  const f=Reps.flaws(c.fm,rep);
  beep(f.length?440:880,.08);
  if(CAMTEST){camTestRep(c,rep,f);if(c.mode==="abc")camDone(c);return}
- if(c.mode==="abc"){camDone(c);return}
- camSay(CAM.ev);
+ if(c.mode==="abc"){CAM.coachSay=camCue(f);camDone(c);return}
+ camSay(camCue(f,CAM.ev));
  camBadge(`${CAM.ev}/${c.goal}`,f.length?"⚠ à corriger":"✓");
  if(CAM.ev>=c.goal)camDone(c);
 }
@@ -5017,16 +5056,16 @@ function camDone(c){
   if(isAuto())runAction("auto-skip",el);else runAction("set-done",el);
   camSay("Série terminée, repos");
  }else{
-  runAction("round",el);camSay("Tour compté");
+  runAction("round",el);camSay("Tour compté"+(CAM.coachSay?". "+CAM.coachSay:""));
  }
- if(S.tip)toast(S.tip);
+ if(c.mode==="press")camCoachCard(S);
 }
 
 /* Test caméra (Réglages) : compte sans toucher à ta séance, avec le détail de chaque rep */
 function camTestOpen(){
  if(!camAvail()){toast("Caméra disponible seulement dans l'appli installée.");return}
  if(camActive())camStop();
- CAMTEST={mode:"press",kb:2,n:0,log:[]};
+ CAMTEST={mode:"tclean",kb:1,n:0,log:[],tip:null};
  camTestRender();camToggle().then(()=>{if(!CAM){CAMTEST=null;document.getElementById("camtest")?.remove()}else document.getElementById("campip")?.classList.add("test")});
 }
 function camTestRender(){
@@ -5035,19 +5074,20 @@ function camTestRender(){
  el.innerHTML=`<div class="ct-top"><strong>Test caméra</strong><button class="btn" data-act="camt-close">Fermer</button></div>
  <div class="ct-sp"></div>
  <div class="seg"><button data-act="camt-face" data-f="environment" aria-pressed="${camFace()==="environment"}">Caméra arrière</button><button data-act="camt-face" data-f="user" aria-pressed="${camFace()==="user"}">Caméra avant</button></div>
- <div class="seg"><button data-act="camt-mode" data-m="press" aria-pressed="${!ab}">Press</button><button data-act="camt-mode" data-m="abc" aria-pressed="${ab}">ABC complet</button></div>
+ <div class="seg wrap">${[["tclean","Clean"],["tpress","Press"],["tswing","Swing"],["tsnatch","Arraché"],["abc","ABC"]].map(([m,l])=>`<button data-act="camt-mode" data-m="${m}" aria-pressed="${T.mode===m}">${l}</button>`).join("")}</div>
  ${ab?`<div class="seg"><button data-act="camt-kb" data-k="2" aria-pressed="${T.kb===2}">2 kettlebells</button><button data-act="camt-kb" data-k="1" aria-pressed="${T.kb===1}">1 kettlebell</button></div>`:""}
  <div class="ct-n"><b>${T.n}</b><span>${ab?"tours":"reps"} comptés</span></div>
+ ${T.tip?`<div class="ct-tip"><b>${T.tip.say}</b><span>${T.tip.how[0]}</span></div>`:""}
  <ul class="ct-log">${T.log.slice(-6).reverse().map(l=>`<li>${l}</li>`).join("")||"<li class='muted'>Fais ta première répétition devant la caméra.</li>"}</ul>
- <p class="small muted">${ab?"Un tour = 2 cleans, 1 press, 3 front squats. Il est compté après le dernier squat.":"Une rep est comptée quand les bras sont tendus en haut, puis redescendus."}</p>
+ <p class="small muted">${ab?"Un tour = 2 cleans, 1 press, 3 front squats. Il est compté après le dernier squat.":"Pose le téléphone de profil, à 2 ou 3 m, corps entier visible, kettlebell côté caméra. Une rep est comptée quand la kettlebell monte puis redescend."}</p>
  <div class="btns"><button class="btn" data-act="camt-reset">Remettre à zéro</button></div>`;
 }
 function camTestRep(c,rep,flaws){
  const T=CAMTEST;T.n++;
- const lab={lockout:"bras pas tendus en haut",cambre:"dos cambré",squat:"squat pas assez profond",bras:"bras asymétriques",hanches:"hanches"};
  const dur=rep.dur?` · ${rep.dur.toFixed(1)} s`:"";
- T.log.push(`${T.n}. ${flaws.length?"⚠ "+flaws.map(x=>lab[x]||x).join(", "):"✓ propre"}${dur}`);
- camSay(T.n);camTestRender();
+ T.log.push(`${T.n}. ${flaws.length?"⚠ "+flaws.map(x=>Reps.COACH[x]?.short||x).join(", "):"✓ propre"}${dur}${rep.dbg?`<small>${rep.dbg}</small>`:""}`);
+ const k=Reps.cue(flaws);T.tip=k?Reps.COACH[k]:null;
+ camSay(camCue(flaws,T.n));camTestRender();
 }
 function camTestAction(act,el){
  const T=CAMTEST;
@@ -5098,7 +5138,7 @@ function cleanBackup(raw){
   if(m)out[id]={cycle:+m[1],week:+m[2],day:+m[3],date:day(d.date),skipped:!!d.skipped,kb:kbOf(d),press:num(d.press,0,999,0),abc:num(d.abc,0,999,0),pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),abcSec:num(d.abcSec,0,36000,null),difficulty:num(d.difficulty,1,10,null),reserve:["0","1-3","4+"].includes(d.reserve)?d.reserve:null,technique:d.technique!==false,pain:!!d.pain,notes:String(d.notes||"").slice(0,2000)};
   if(id==="profile"){const b=defaultProfile(),o={};
    for(const[k,v]of Object.entries(d.overrides||{})){if(/^c\d{1,2}-w[1-8]d[1-3]$/.test(k)&&v){const e={};if(pair(v.press))e.press=pair(v.press);if(pair(v.abc))e.abc=pair(v.abc);o[k]=e}}
-   out.profile={...b,soundKind:["classic","soft","bell"].includes(d.soundKind)?d.soundKind:"classic",lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
+   out.profile={...b,coach:d.coach!==false,soundKind:["classic","soft","bell"].includes(d.soundKind)?d.soundKind:"classic",lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
     restShort:num(d.restShort,5,600,30),restShort2:num(d.restShort2,5,600,num(d.restShort,5,600,30)),restMid:num(d.restMid,5,600,60),restLong:num(d.restLong,5,600,120),overrides:o,dismissed:{},
     goals:(Array.isArray(d.goals)?d.goals:[]).filter(g=>g&&METRICS[g.metric]&&isNum(g.value)).map((g,i)=>({id:"g"+i+Date.now(),metric:g.metric,value:g.value,due:g.due?day(g.due):null,from:num(g.from,0,9999,null)})),
     measures:(Array.isArray(d.measures)?d.measures:[]).filter(x=>x).map((x,i)=>({id:"m"+i+Date.now(),date:day(x.date),weight:num(x.weight,0,400,null),waist:num(x.waist,0,300,null),sleep:num(x.sleep,0,24,null),protein:num(x.protein,0,600,null),photo:!!x.photo}))};
@@ -5118,6 +5158,7 @@ document.addEventListener("click",e=>{
  const tab=e.target.closest("nav.tabs a");if(tab&&tab.getAttribute("href")===location.hash){e.preventDefault();return window.scrollTo({top:0,behavior:"smooth"})}
  const el=e.target.closest("[data-act]");if(!el)return;
  const act=el.dataset.act,w=+el.dataset.w,d=+el.dataset.d,c=el.dataset.c?+el.dataset.c:P.cycle;
+ if(act==="coach-close"){const cc=document.getElementById("coachcard");if(cc)cc.style.display="none";return}
  if(act.startsWith("camt-"))return camTestAction(act,el);
  if(act.startsWith("x-"))return xAction(act,el);
  if(act.startsWith("extra-"))return extraAction(act,el);
@@ -5174,7 +5215,7 @@ document.addEventListener("change",e=>{
    ask("Restaurer la sauvegarde ?","Elle remplacera toutes tes données actuelles.","Restaurer",()=>{replaceAll({profile:defaultProfile(),...n});toast("Sauvegarde restaurée")})});t.value="";return}
  const k=t.dataset.set;if(!k)return;let v=t.value;
  if(k==="startDate"){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;P.shifts=[]}
- else if(["heavy","sound","auto","warmup","extras","bench","quotes","bigTouch"].includes(k))v=v==="true";
+ else if(["heavy","sound","coach","auto","warmup","extras","bench","quotes","bigTouch"].includes(k))v=v==="true";
  else if(k==="soundKind"){if(!["classic","soft","bell"].includes(v))return}
  else if(k==="pressSets")v=parseSets(v);
  else if(k!=="spacing"){v=toNum(v);if(v==null)return toast("Saisis un nombre.");if(k.startsWith("rest"))v=clamp(Math.round(v),5,600);if(LIMITS[k])v=clamp(Math.round(v),...LIMITS[k])}
