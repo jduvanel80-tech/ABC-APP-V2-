@@ -916,6 +916,11 @@ html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.b
 .wkleg .lg.on{background:var(--iron)}
 .wkleg .lg.vac{background:repeating-linear-gradient(135deg,var(--sunk) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--line)}
 
+.wkq{display:grid;gap:8px;background:var(--surface);border-radius:16px;padding:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.wkqg{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.wkqg label{display:grid;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.wkqg input{min-height:46px;font-size:18px;font-weight:700;text-align:center;border-radius:12px;background:var(--sunk);width:100%}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1903,7 +1908,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 74</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 76</p></div></section>`;
 }
 
 function viewGuide(){
@@ -3324,8 +3329,8 @@ const PADEL=[
  ["Chevilles","Genou vers la grille",25,"Debout, un pied devant : avance le genou, talon collé. Change de pied au signal.",true,"côté"],
  ["Chevilles","Montées sur les pointes",15,"Monte haut, redescends en contrôlant."],
  ["Poignets","Cercles doux des poignets",20,"Bras tendus devant toi, poings fermés sans serrer. Dessine de petits cercles avec les poings, le coude reste immobile. Au signal, change de sens.",true,"sens"],
- ["Poignets","Flexions et extensions des poignets",20,"Bras tendus devant toi. Plie les poignets pour pointer les doigts vers le sol, puis relève-les vers le plafond, comme un signe « stop » puis « coucou ». Une seconde par sens, sans forcer."],
- ["Poignets","Rotations des avant-bras",15,"Coudes collés au corps et pliés à angle droit, avant-bras devant toi. Tourne les paumes vers le plafond, puis vers le sol, comme pour tourner une poignée de porte. Seuls les avant-bras bougent."],
+ ["Poignets","Poignets : doigts en bas, doigts en haut",20,"Bras tendus devant toi. Plie les poignets pour pointer les doigts vers le sol, puis vers le plafond. Une seconde par sens, sans forcer."],
+ ["Poignets","Paumes vers le haut, vers le bas",15,"Coudes collés au corps, avant-bras devant toi. Tourne les paumes vers le plafond, puis vers le sol. Les coudes ne bougent pas."],
 ];
 // Chaque échauffement padel terminé (ou terminé à la main) compte une partie. Un seul compte par tranche de 3 h.
 const padelMark=()=>{const t=Date.now(),a=(Array.isArray(P.padelLog)?P.padelLog:[]).filter(isNum);if(a.length&&t-a[a.length-1]<108e5)return false;P.padelLog=[...a,t].slice(-400);saveProfile();return true};
@@ -3336,7 +3341,7 @@ const padelOn=()=>PADEL.filter(x=>!P.padelOff?.includes(x[1]));
 const padelSteps=()=>padelOn().flatMap(([group,name,sec,note,half,unit],i)=>[...(i?gapSteps():[]),{k:"work",group,name,sec,reps:0,label:`${sec} s`,note,fixed:true,...(half?{half:true,unit,change:swapSec(),sec:sec+swapSec()}:{})}]);
 /* zones sollicitées par un mouvement d'échauffement (nom sans le côté), pour les pictogrammes */
 const WZ=[[/cat-?camel|dos rond/i,"do"],[/rotations thoraciques|rotations du buste/i,"do ep"],[/extensions thoraciques/i,"do ep"],[/cercles d.épaule|cercles de bras|rotations d.épaules/i,"ep"],
- [/wall slides|omoplates|scapulaires/i,"ep do"],[/poignets|avant-bras/i,"po"],[/suspension/i,"ep do po"],[/cheville|genou vers la grille|pointes|rebonds/i,"mo"],
+ [/wall slides|omoplates|scapulaires/i,"ep do"],[/poignets|avant-bras|paumes/i,"po"],[/suspension/i,"ep do po"],[/cheville|genou vers la grille|pointes|rebonds/i,"mo"],
  [/squat profond|tenu en bas/i,"ha mo"],[/pont fessier/i,"ha is"],[/dead ?bug/i,"fo"],[/goblet|front squat/i,"qu ha fo"],[/soulevé/i,"is ha do"],
  [/abc/i,"ha ep fo"],[/clean/i,"ha ep"],[/press/i,"ep fo"],[/balanciers|fentes latérales/i,"ha is"],[/grandes fentes/i,"ha qu"],[/trot|pas chassés|saut/i,"qu mo"]];
 function wuZones(name){
@@ -4293,6 +4298,11 @@ function wkAdvice(s){
 }
 const wkRange=s=>`${fmtDay(s.m0)} au ${fmtDay(s.e)}`;
 const wkBackupDue=()=>{const b=WK().lastBackup;if(!b)return done().length>=3;return Math.round((parseDay(today())-parseDay(b))/864e5)>=7};
+function wkQuick(){
+ const t=today(),m=P.measures.find(x=>x.date===t&&isNum(x.weight)),z=healthDays()[t]?.z,last=measuresSorted().filter(x=>isNum(x.weight)).pop(),has=isNum(z);
+ return `<form id="dailyform" data-wk="1" class="wkq"><b>Aujourd'hui</b><div class="wkqg"><label>Poids (kg)<input id="d-w" inputmode="decimal" autocomplete="off" placeholder="${last?esc(String(last.weight).replace(".",",")):"78,5"}" value="${m?esc(String(m.weight).replace(".",",")):""}"></label>
+ <label>Sommeil (h)<input id="d-h" inputmode="numeric" autocomplete="off" placeholder="7" value="${has?Math.floor(z/60):""}"></label><label>min<input id="d-m" inputmode="numeric" autocomplete="off" placeholder="30" value="${has?z%60:""}"></label></div><button class="btn primary">Enregistrer</button></form>`;
+}
 function wkHtml(){
  const s=wkStats(),L=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],pct=s.plan?Math.min(100,Math.round(s.abf/s.plan*100)):0;
  const tile=(n,l)=>`<div class="wkt"><b>${n}</b><span>${l}</span></div>`;
@@ -4301,6 +4311,7 @@ function wkHtml(){
  <div class="wkleg"><span class="lg now"></span>aujourd'hui<span class="lg on"></span>séance faite${s.vac.some(Boolean)?'<span class="lg vac"></span>vacances':""}</div>
  <div class="wkhero"><div class="wkbig"><b>${s.abf}</b><span>${s.plan?`sur ${s.plan} séances ABF`:"séance"+(s.abf>1?"s":"")+" ABF"}</span></div><div class="wkbar"><i style="width:${pct}%"></i></div></div>
  <div class="wkgrid">${tile(s.force,"renfo")}${tile(s.mob,"mobilité")}${tile(s.padel,"padel")}${s.other?tile(s.other,"autres"):""}</div>
+ ${wkQuick()}
  <div class="wkrow"><div><span>Sommeil moyen</span><b>${s.sleep!=null?hSleep(s.sleep):"–"}</b></div><div><span>Poids</span><b>${s.w!=null?String(s.w).replace(".",",")+" kg":"–"}${s.dw?` <em class="${s.dw<0?"dn":"up"}">${s.dw>0?"+":"−"}${String(Math.abs(s.dw)).replace(".",",")}</em>`:""}</b></div></div>
  <div class="wkadv"><span>À retenir</span>${esc(wkAdvice(s))}</div>
  ${wkBackupDue()?`<div class="wkbk"><div><b>Sauvegarde de la semaine</b><span>${WK().lastBackup?"Dernière : "+esc(fmtDay(WK().lastBackup)):"Pas encore sauvegardé"}</span></div><button class="btn" data-act="export-json">Sauvegarder</button></div>`:""}
@@ -5687,6 +5698,7 @@ function dailySubmit(){
  if(z!=null)healthSave({[t]:{z}},true);
  if(w!=null||z!=null){let e=P.measures.find(x=>x.date===t);if(!e){e={id:"m"+Date.now(),date:t,weight:null,waist:null,sleep:null,protein:null,photo:false};P.measures.push(e)}
   if(w!=null)e.weight=w;if(z!=null)e.sleep=Math.round(z/6)/10;saveProfile()}
+ if($("#dailyform")?.dataset.wk){wkShow();forceRender();return toast("Enregistré")}
  closeSheet();forceRender();toast("Enregistré, bonne journée");
 }
 setTimeout(dailyAsk,6000);
