@@ -848,6 +848,50 @@ html.flex .overlay .zview .wz,html.flex .overlay .zview .after{display:none}
 html.cover .overlay .zview .after{display:none}
 html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.big{position:static;box-shadow:none}
 
+/* ================= v68 : Aujourd'hui épuré, bilan, rappels ================= */
+:root{--green:#0E7A47;--steel:var(--iron);--card-r:18px}
+.btn{border-radius:14px}
+.btn.primary.big{min-height:64px;font-size:20px;letter-spacing:.01em;border-radius:16px}
+.hero{border-radius:var(--card-r);box-shadow:0 1px 0 var(--line)}
+.hdet{border-top:1px solid var(--line);padding-top:10px}
+.hdet summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:600;font-size:14px;padding:6px 0}
+.hdet summary::-webkit-details-marker{display:none}
+.hdet summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.hdet[open] summary::after{transform:rotate(225deg) translateY(-3px)}
+.hdet .stack{padding-top:8px}
+.panel,.note{border-radius:var(--card-r)}
+.padelnote{border-left:6px solid var(--green)}
+.pill.mob,.pill.stretch{background:var(--green);color:#fff}
+/* Bilan de la semaine */
+.wk{display:flex;flex-direction:column;gap:14px}
+.wk h2{margin:0;font-size:30px}
+.wkd{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:-8px}
+.wkdots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wkdots span{height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--sunk);color:var(--muted)}
+.wkdots span.on{background:var(--iron);color:var(--on-iron)}
+.wkhero{background:var(--sunk);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.wkbig{display:flex;align-items:baseline;gap:10px}
+.wkbig b{font:800 64px/1 var(--display,inherit);font-variant-numeric:tabular-nums}
+.wkbig span{color:var(--muted);font-weight:600}
+.wkbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.wkbar i{display:block;height:100%;background:var(--iron);border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.wkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.wkt{background:var(--sunk);border-radius:14px;padding:12px;text-align:center}
+.wkt b{display:block;font:800 30px/1.1 var(--display,inherit)}
+.wkt span{font-size:12px;color:var(--muted)}
+.wkt:nth-child(2) b{color:var(--green)}
+.wkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wkrow>div{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.wkrow span{font-size:12px;color:var(--muted)}.wkrow b{font-size:18px}
+.wkrow em{font-style:normal;font-size:13px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--sunk)}
+.wkrow em.dn{color:var(--good)}.wkrow em.up{color:var(--warn)}
+.wkadv{border-left:6px solid var(--iron);background:var(--sunk);border-radius:0 14px 14px 0;padding:12px 14px;font-size:15px}
+.wkadv span{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.wkbk{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:14px;padding:10px 12px}
+.wkbk div{display:flex;flex-direction:column}.wkbk span{font-size:12px;color:var(--muted)}
+#offl.ok{color:var(--good)}
+@media (prefers-reduced-motion:reduce){.wkbar i,.hdet summary::after{transition:none}}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1639,17 +1683,18 @@ function viewToday(){
  const n=nextSlot(),run=store.get(RUNKEY),all=done();
  let h=`<header class="top hq"><div><h1>@@T@@</h1><div class="muted">@@S@@</div></div>@@Q@@</header><div class="stack">`;
  if(run){h+=`<div class="note"><strong>Séance en cours : semaine ${run.week}, jour ${run.day}</strong><div class="btns"><button class="btn primary" data-act="resume">Reprendre la séance</button><button class="btn" data-act="abandon">Abandonner</button></div></div>`}
- h+=vacNote()+extraCard();
+ h+=vacNote()+extraCard()+padelNote();
  const hh=h;h="";TLINKS="";
  const abfOff=!!P.off?.abf;
  if(!abfOff&&n&&Math.round((parseDay(dateOf(n.week,n.day))-parseDay(today()))/864e5)<=0){
   const t=targetOf(n.week,n.day),date=dateOf(n.week,n.day),diff=Math.round((parseDay(date)-parseDay(today()))/864e5);
   const when=diff===0?"Aujourd'hui":diff===1?"Demain":diff>1?`Dans ${diff} jours`:`En attente depuis ${-diff} jour${diff<-1?"s":""}`;
   h+=`<div class="hero k-abf"><div><div class="row between"><span class="pill abf">ABF</span>${sourceTag(t)}</div><div class="hrow"><div class="hlab">${diff===0?"Armor Building · séance du jour":when}</div><div class="hwk">Semaine ${n.week} · jour ${n.day}</div></div><h2 class="${orderLabel[n.order].length<6?"one":""}">${orderLabel[n.order]}</h2>${diff<0?`<div class="muted">Prévue ${esc(fmtDay(date,true))}</div>`:""}</div>
-  ${targetRows(t,n.order)}${abfFlow()}${t.why?`<p class="small">${esc(t.why)}</p>`:""}${extraHint(n.week,n.day)}
+  ${targetRows(t,n.order)}
   ${n.week===7&&n.day===2||n.week===8&&n.day===2?'<p><strong>Séance objectif du programme.</strong></p>':""}
   ${abfProg()}
   <button class="btn primary big" data-act="start" data-w="${n.week}" data-d="${n.day}">Commencer la séance</button>
+  <details class="hdet"><summary>Détails de la séance</summary><div class="stack">${abfFlow()}${t.why?`<p class="small">${esc(t.why)}</p>`:""}${extraHint(n.week,n.day)}</div></details>
   </div>`;TLINKS=`<div class="optrow"><button class="btn" data-act="wu" data-id="${blocksOf(n.order).length>1?"wuboth":blocksOf(n.order)[0]==="press"?"wupress":"wuabc"}">Échauffement du jour</button><button class="btn" data-act="x-shift" data-k="abf">Décaler à demain</button><button class="btn" data-act="skip" data-w="${n.week}" data-d="${n.day}">Passer la séance</button><button class="btn" data-act="manual" data-w="${n.week}" data-d="${n.day}">Saisir sans minuteur</button><button class="btn" data-act="edit-target" data-w="${n.week}" data-d="${n.day}">Modifier l'objectif</button></div>`;
  }else if(abfOff){if(!forceOn(today())){const pd=planDue(today());h+=pd.length?`<div class="hero k-rest"><div><span class="pill rest">Plans</span><h2>${pd.length>1?pd.length+" séances prévues":"Une séance prévue"}</h2><div class="muted">Tes plans du jour sont juste en dessous.</div></div><div class="btns"><button class="btn" data-act="mob">Étirements</button></div></div>`:restCard(all,n)}}else if(!n)h+=cycleEnd();else if(!forceOn(today())||abfDay(today()))h+=restCard(all,n);
  h+=forceCard();
@@ -1771,6 +1816,7 @@ function viewProgress(){
  const timed=all.filter(s=>s.abc>0&&s.abcSec>0),lt=timed[timed.length-1];
  let h=`<header class="top"><h1>Mes séances</h1><div class="muted">Tous cycles confondus pour les totaux, cycle ${P.cycle} pour les graphiques.</div></header>
  <div class="tiles"><div class="tile"><span class="num">${best("abc")}</span>tours d'ABC, record</div><div class="tile"><span class="num">${best("press")}</span>reps de press, record</div><div class="tile"><span class="num">${all.length}</span>séances faites</div><div class="tile"><span class="num">${ton>=10000?fmtNum(ton/1000)+" t":fmtNum(ton)+" kg"}</span>soulevés au total</div><div class="tile"><span class="num">${sum(s=>(s.abc||0)*(kbOf(s)===1?4:3))}</span>front squats d'ABC</div><div class="tile"><span class="num">${lt?mmss(lt.abcSec/lt.abc):"–"}</span>par tour, dernier ABC chronométré</div></div>
+ <div class="btns"><button class="btn" data-act="wk-open">Bilan de la semaine</button></div>
  ${armorHtml()}
  <section class="block"><h2>ABC, tours par séance</h2><div class="panel">${barChart("abc","tours")}</div></section>
  <section class="block"><h2>Press, reps par séance</h2><div class="panel">${barChart("press","reps")}</div></section>`;
@@ -1826,12 +1872,13 @@ function viewMore(){
  <section class="block"><h2>Échauffement</h2><div class="panel stack">
  <label class="field">Taille des boutons<select data-set="bigTouch" id="s-big">${opts([["false","Normale"],["true","Grosses touches (salle de sport)"]],P.bigTouch===true)}</select></label>
  <label class="field">Avant chaque séance<select data-set="warmup" id="s-warm">${opts([["true","Proposer l'échauffement guidé"],["false","Aller directement à la séance"]],P.warmup!==false)}</select></label></div></section>
- <section class="block"><h2>Mes données</h2><div class="panel stack"><p class="small" id="sync">${syncText()}</p>
+ ${wkSettings()}
+ <section class="block"><h2>Mes données</h2><div class="panel stack"><p class="small" id="sync">${syncText()}</p>${wkDataInfo()}
  <div class="btns"><button class="btn" data-act="export-sessions">Exporter les séances (CSV)</button><button class="btn" data-act="export-measures">Exporter les mesures (CSV)</button><button class="btn" data-act="export-lib">Exporter les autres entraînements (CSV)</button><button class="btn" data-act="export-wod">Exporter le cardio (CSV)</button>${camAvail()?'<button class="btn" data-act="camt-open">Coach technique (caméra)</button>':""}<button class="btn" data-act="export-json">Sauvegarde complète</button><button class="btn" data-act="import-open">Restaurer une sauvegarde</button></div>
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 67</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 68</p></div></section>`;
 }
 
 function viewGuide(){
@@ -4190,6 +4237,106 @@ Squat avec Support|Tiens le support bras tendus et laisse les hanches descendre.
 Pigeon Surélevé|Dos long, bascule depuis les hanches sur un support stable.|Utiliser un meuble instable ou forcer sur le genou.
 Rouleau Dorsal|Soutiens la tête, fesses au sol, avance par petits paliers.|Rouler sur les lombaires ou la nuque.`.split("\n").map(s=>{const [n,ok,no]=s.split("|");return [n,{ok,no}]}));
 
+/* ---------- Bilan du dimanche, rappels, sauvegarde hebdo, hors-ligne ---------- */
+const WK=()=>({on:false,time:"18:30",notif:false,padel:true,seen:"",lastBackup:"",sentOn:"",...(store.get("abf-wk")||{})});
+const wkSave=o=>store.set("abf-wk",{...WK(),...o});
+function wkStats(m0=monday(today())){
+ const e=addDays(m0,6),inW=d=>typeof d==="string"&&d>=m0&&d<=e;
+ const dn=done(),abf=dn.filter(s=>inW(s.date)).length,lib=libSessions().filter(s=>inW(s.date));
+ const isPadel=s=>/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||""));
+ const force=lib.filter(s=>s.prog==="force").length,padel=lib.filter(isPadel).length,other=lib.length-force-padel;
+ const md=docs.mob?.days||{},mob=Object.keys(md).filter(k=>inW(k)&&(md[k]?.s||0)>=60).length;
+ const hd=healthDays(),sl=Object.keys(hd).filter(k=>inW(k)&&isNum(hd[k].z)&&hd[k].z>0).map(k=>hd[k].z);
+ const sleep=sl.length?sl.reduce((a,b)=>a+b,0)/sl.length:null;
+ const ms=measuresSorted().filter(m=>isNum(m.weight)),inM=ms.filter(m=>inW(m.date)),prev=ms.filter(m=>m.date<m0).pop();
+ const w=inM.length?inM[inM.length-1].weight:null,dw=w!=null&&prev?Math.round((w-prev.weight)*10)/10:null;
+ const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return dn.some(s=>s.date===d)||lib.some(s=>s.date===d)||(md[d]?.s||0)>=60});
+ return {m0,e,abf,plan:P.off?.abf?0:3,force,padel,other,mob,sleep,w,dw,days,end:today()>=e};
+}
+function wkAdvice(s){
+ const miss=s.plan-s.abf;
+ if(s.padel&&s.mob<2)return "Padel cette semaine : ajoute 5 à 10 min de mobilité hanches et épaules.";
+ if(s.sleep!=null&&s.sleep<390)return `Sommeil court (${hSleep(s.sleep)} en moyenne) : garde les charges et vise 7 h.`;
+ if(miss>0&&s.plan)return s.end?`Il manque ${miss} séance${miss>1?"s":""} ABF : place-${miss>1?"les":"la"} en début de semaine prochaine.`:`Il reste ${miss} séance${miss>1?"s":""} ABF à faire cette semaine.`;
+ if(s.mob===0)return "Aucune mobilité cette semaine : 8 minutes après la prochaine séance suffisent.";
+ return "Semaine solide. Garde le même rythme.";
+}
+const wkRange=s=>`${fmtDay(s.m0)} au ${fmtDay(s.e)}`;
+const wkBackupDue=()=>{const b=WK().lastBackup;if(!b)return done().length>=3;return Math.round((parseDay(today())-parseDay(b))/864e5)>=7};
+function wkHtml(){
+ const s=wkStats(),L=["L","M","M","J","V","S","D"],pct=s.plan?Math.min(100,Math.round(s.abf/s.plan*100)):0;
+ const tile=(n,l)=>`<div class="wkt"><b>${n}</b><span>${l}</span></div>`;
+ return `<div class="wk"><div class="wkd">Semaine du ${esc(wkRange(s))}</div><h2>Bilan de la semaine</h2>
+ <div class="wkdots">${s.days.map((on,i)=>`<span class="${on?"on":""}">${L[i]}</span>`).join("")}</div>
+ <div class="wkhero"><div class="wkbig"><b>${s.abf}</b><span>${s.plan?`sur ${s.plan} séances ABF`:"séance"+(s.abf>1?"s":"")+" ABF"}</span></div><div class="wkbar"><i style="width:${pct}%"></i></div></div>
+ <div class="wkgrid">${tile(s.force,"renfo")}${tile(s.mob,"mobilité")}${tile(s.padel,"padel")}${s.other?tile(s.other,"autres"):""}</div>
+ <div class="wkrow"><div><span>Sommeil moyen</span><b>${s.sleep!=null?hSleep(s.sleep):"–"}</b></div><div><span>Poids</span><b>${s.w!=null?String(s.w).replace(".",",")+" kg":"–"}${s.dw?` <em class="${s.dw<0?"dn":"up"}">${s.dw>0?"+":"−"}${String(Math.abs(s.dw)).replace(".",",")}</em>`:""}</b></div></div>
+ <div class="wkadv"><span>À retenir</span>${esc(wkAdvice(s))}</div>
+ ${wkBackupDue()?`<div class="wkbk"><div><b>Sauvegarde de la semaine</b><span>${WK().lastBackup?"Dernière : "+esc(fmtDay(WK().lastBackup)):"Pas encore sauvegardé"}</span></div><button class="btn" data-act="export-json">Sauvegarder</button></div>`:""}
+ <button class="btn" data-act="wk-share">Partager le bilan</button></div>`;
+}
+function wkShow(){sheet(wkHtml())}
+function wkShare(){
+ const s=wkStats(),t=`Bilan Armor Building, semaine du ${wkRange(s)} : ${s.abf}${s.plan?"/"+s.plan:""} séances ABF, ${s.force} renfo, ${s.mob} mobilité, ${s.padel} padel.${s.sleep!=null?" Sommeil moyen "+hSleep(s.sleep)+".":""}`;
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast("Bilan copié")}catch{toast(t)}}
+}
+// Ouverture automatique : le dimanche, une seule fois, quand rien d'autre n'est à l'écran.
+function wkChk(){
+ try{
+  if(new Date().getDay()!==0||WK().seen===today()||!done().length)return;
+  if($("#sheet").firstChild||document.querySelector(".overlay,#win,#run:not(:empty)")||store.get(RUNKEY))return;
+  wkSave({seen:today()});wkShow();
+ }catch{}
+}
+// Rappel de séance : affiché quand l'app est ouverte (et en notification si autorisée).
+function wkRemind(){
+ try{
+  const c=WK();if(!c.on||c.sentOn===today())return;
+  const now=new Date(),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  if(hm<c.time||store.get(RUNKEY))return;
+  if(!calItems().items.some(i=>i.date===today()&&!i.done))return;
+  wkSave({sentOn:today()});toast("C'est l'heure de ta séance");
+  if(c.notif&&window.Notification&&Notification.permission==="granted"){const o={body:"Ta séance du jour t'attend.",icon:"icon-192.png",tag:"abf-remind"};
+   (navigator.serviceWorker?.ready?.then(r=>r.showNotification("Armor Building",o))||Promise.reject()).catch(()=>{try{new Notification("Armor Building",o)}catch{}})}
+ }catch{}
+}
+function padelNote(){
+ try{
+  if(!WK().padel)return "";const t=today();
+  if(!libSessions().some(s=>s.date===t&&/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||""))))return "";
+  if((docs.mob?.days?.[t]?.s||0)>=60)return "";
+  return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">8 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob">Étirements après le padel</button></div></div>`;
+ }catch{return ""}
+}
+function wkIcs(){
+ const c=WK(),by=["SU","MO","TU","WE","TH","FR","SA"],d=new Set((P.spacing==="lms"?[1,3,6]:[1,3,5]).concat(P.forceDays||[]));
+ const [h,m]=c.time.split(":"),p=n=>String(n).padStart(2,"0"),t=today().replace(/-/g,"");
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Carnet Armor Building//FR","BEGIN:VEVENT","UID:carnet-rappel@armor-building","DTSTAMP:"+t+"T000000Z",`DTSTART:${t}T${p(h)}${p(m)}00`,"DURATION:PT45M",`RRULE:FREQ=WEEKLY;BYDAY=${[...d].map(i=>by[i]).join(",")}`,"SUMMARY:Séance Armor Building","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Séance du jour","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ offer("carnet-rappels.ics",ics);
+}
+async function wkOffline(){
+ const el=document.getElementById("offl");if(!el||el.dataset.done)return;el.dataset.done=1;
+ let ok=false;try{ok=!!(await caches.match("./")||await caches.match("index.html"))}catch{}
+ const sw=!!navigator.serviceWorker?.controller;
+ el.textContent=ok&&sw?"Prêt : l'app marche sans réseau.":ok?"Presque prêt : recharge l'app une fois.":"Pas encore prêt : ouvre l'app une fois avec du réseau.";
+ el.className=ok&&sw?"ok":"";
+}
+const wkSettings=()=>{const c=WK();return `<section class="block"><h2>Rappels</h2><div class="panel stack">
+ <label class="field">Rappel de séance<select id="wk-on">${opts([[false,"Désactivé"],[true,"Activé"]],c.on)}</select></label>
+ <label class="field">Heure du rappel<input type="time" id="wk-time" value="${esc(c.time)}"></label>
+ <label class="field">Étirements après le padel<select id="wk-padel">${opts([[true,"Me le rappeler"],[false,"Non"]],c.padel)}</select></label>
+ <div class="btns"><button class="btn" data-act="wk-notif">Autoriser les notifications</button><button class="btn" data-act="wk-ics">Ajouter à mon agenda</button></div>
+ <p class="small muted">Le rappel s'affiche quand l'app est ouverte. Pour un rappel qui sonne app fermée, ajoute-le à ton agenda.</p></div></section>`};
+const wkDataInfo=()=>`<p class="small">Dernière sauvegarde : <strong>${WK().lastBackup?esc(fmtDay(WK().lastBackup,true)):"aucune"}</strong>. Le dimanche, l'app te propose de sauvegarder.</p><p class="small">Mode hors-ligne : <strong id="offl">vérification…</strong></p>`;
+document.addEventListener("change",e=>{
+ const t=e.target;if(!t||!/^wk-/.test(t.id||""))return;
+ if(t.id==="wk-on")wkSave({on:t.value==="true"});
+ if(t.id==="wk-time")wkSave({time:t.value||"18:30"});
+ if(t.id==="wk-padel")wkSave({padel:t.value==="true"});
+ toast("Enregistré");
+});
+setInterval(()=>{wkChk();wkRemind();wkOffline()},4000);setTimeout(()=>{wkChk();wkOffline()},1500);
+
 const MOB_CSS="*{box-sizing:border-box;margin:0;padding:0}\n[hidden]{display:none!important}\nh1,h2{font-family:var(--display);font-weight:800;line-height:1.05;text-wrap:balance}\nh1{font-size:34px}\nh2{font-size:24px;margin:22px 0 10px}\nbutton,select,input{font:inherit;color:var(--ink);background:var(--sunk);border:0;border-radius:12px;padding:11px 14px;min-height:44px}\nbutton{cursor:pointer;font-weight:600}\nbutton:disabled{opacity:.5}\n:focus-visible{outline:3px solid var(--kb);outline-offset:2px}\nbutton.primary{background:var(--iron);color:var(--on-iron);font-weight:700}\nbutton.sel{background:var(--iron);color:var(--on-iron)}\n.small{font-size:14px;color:var(--muted)}\nheader{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}\n.pill{background:var(--surface);border-radius:99px;padding:6px 12px;font-weight:700;white-space:nowrap}\n#tabs{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:3px}\n#tabs button{flex:1 1 auto;background:none;padding:8px 4px;min-height:44px;color:var(--muted);font-size:14px}\n#tabs button.sel{background:var(--surface);color:var(--ink)}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.card{background:var(--surface);text-align:left;border-top:5px solid var(--kb);min-height:78px;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow-wrap:anywhere}\n.card b{font:800 22px/1.1 var(--display)}\n.card span{font-weight:400}\n.chips{display:flex;flex-wrap:wrap;gap:6px}\n.chips button{border-radius:99px;padding:7px 12px;font-size:14px;min-height:38px}\n.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\nlabel{font-weight:600;display:flex;gap:8px;align-items:center}\n.item{background:var(--surface);border-radius:14px;padding:10px;margin-bottom:6px}\n.item .top{display:flex;gap:10px;align-items:center}\n.item .ctr{display:flex;gap:6px;align-items:center}\n#clist .top{flex-wrap:wrap}#clist .ctr{width:100%;justify-content:flex-end}\n.item .thumb,.big{--figbg:var(--sunk)}\n.item .thumb{padding:3px;width:60px;height:60px;min-height:60px;flex:none;background:var(--sunk);border-radius:10px;overflow:hidden}\nsvg{display:block;width:100%;height:100%;color:var(--ink)}\n.big{height:220px;margin-top:8px;background:var(--sunk);border-radius:12px;padding:6px}\n#timg{margin:10px 0}\n#fig{width:min(260px,66vw,34vh);aspect-ratio:1;margin:10px auto;background:var(--surface);color:var(--ink);border-radius:14px;padding:6px}\n.bar{height:10px;background:var(--sunk);border-radius:9px;overflow:hidden;margin-bottom:8px}\n#fill,.bar i{display:block;height:100%;background:var(--kb)}\n.hero{background:var(--surface);border-radius:18px;border-top:10px solid var(--kb);padding:18px;margin-top:14px;display:flex;flex-direction:column;gap:10px;align-items:stretch}\n.hero>b{font:800 28px/1.1 var(--display)}\n.hero b.score{font-size:52px}\n.zone{display:grid;grid-template-columns:1fr 2fr 42px;gap:8px;align-items:center;font-size:14px;margin:3px 0}\n.zone .bar{margin:0}\n.answers{margin-top:10px}\n.answers button{display:block;width:100%;text-align:left;margin-bottom:8px;padding:14px;background:var(--surface)}\n.item .label{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0}\n.item .label div:first-child{font-weight:700}\n.item .step{padding:0;width:38px;height:38px;min-height:38px;border-radius:99px}\n.item .dur{width:40px;text-align:center;font-variant-numeric:tabular-nums}\n.item .ctr:empty{display:none}\n.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}\n.acts{display:flex;gap:6px;margin-left:auto}\n.acts button{font-size:14px;padding:6px 10px;min-height:40px;border-radius:99px}\n.alts{display:flex;flex-direction:column;gap:6px;margin-top:10px}\n.alts .alt{display:flex;gap:10px;align-items:center;text-align:left;padding:6px;background:var(--sunk)}\n.alt .thumb{--figbg:var(--surface);background:var(--surface);width:52px;height:52px;flex:none;border-radius:8px;padding:2px}\n.alt>span:last-child{display:flex;flex-direction:column;min-width:0}\n.alt .small{font-weight:400}\n.alts>button:not(.alt){background:none;text-decoration:underline}\n.gone{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px dashed var(--sunk);border-radius:14px;padding:6px 6px 6px 12px;margin-bottom:6px;color:var(--muted);font-size:15px}\n#dlist .reset{width:100%;margin-top:6px}\n#dlist h2.block{font-size:17px;margin:18px 0 8px}\n.info{margin:8px 0 0;font-size:15px}\n.info em{color:var(--warn);font-style:normal;display:block}\n.tips{display:flex;flex-direction:column;gap:6px;margin-top:8px;text-align:left}\n.tips p{margin:0;padding:8px 10px;border-radius:10px;background:var(--sunk);border-left:4px solid var(--good);font-size:15px}\n.tips p.no{border-left-color:var(--bad)}\n.tips b{display:block;font-size:13px}\n.library{margin-top:14px}\n.library .showlib{width:100%;background:var(--surface)}\n.library .chips{margin:10px 0}\n#opts h2{margin-top:26px}\n#ptips{margin-top:14px}\n.sticky{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));padding:8px 0;background:var(--bg)}\n.sticky button{width:100%;padding:14px;font-size:18px}\n#detail header,#test7 header,#create header{margin-top:14px}\n#player{position:fixed;inset:0;background:var(--bg);z-index:25;overflow:auto;overscroll-behavior:contain}\n#player main{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 28px;text-align:center}\n#pname{font:800 30px/1.1 var(--display);margin:6px 0 4px}\n#pdesc{font-size:15px;color:var(--muted);min-height:44px}\n#time{font:800 84px/1 var(--display);font-variant-numeric:tabular-nums;margin-bottom:8px}\n.warn{color:var(--warn)}\n#side{min-height:24px;font-weight:700}\n#next{margin:6px 0 12px}\n#controls button{flex:1;padding:14px}\n#controls #go{flex:2}\n#player .small#wake{margin-top:10px}\n.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n.stat{background:var(--surface);border-radius:14px;padding:14px}\n.stat b{display:block;font:800 34px/1.1 var(--display)}\n.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}\n.cal span{aspect-ratio:1;border-radius:8px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}\n.cal span.on{background:var(--kb);color:var(--on-kb);font-weight:700}\n.cal span.today{outline:2px solid var(--ink)}\n.cal span.off{visibility:hidden}\n#search,#rname{width:100%;background:var(--surface);margin-top:8px}\ndetails#uex{background:var(--surface);border-radius:14px;padding:14px;margin-top:14px}\ndetails#uex summary{font-weight:700;cursor:pointer}\ndetails#uex input[type=text],details#uex textarea,#uname{width:100%;margin-top:10px}\n#utext{width:100%;margin-top:8px;font:inherit;color:var(--ink);background:var(--sunk);border:0;border-radius:12px;padding:11px 14px;resize:vertical}\ndetails#uex .row{margin-top:10px;gap:10px;flex-wrap:wrap;align-items:center}\ndetails#uex label{display:flex;gap:8px;align-items:center}\n#udur{width:84px}\ndetails#uex select{max-width:100%;min-width:0}\ndetails#uex label{flex-wrap:wrap}\n#ulike{width:100%}\n#uname{background:var(--sunk)}\n#udel{margin-top:10px;width:100%}\n#osrestore{margin-top:14px;width:100%;background:transparent;color:var(--muted,var(--ink));text-decoration:underline}\np{margin-top:6px}\n.why{font-size:13px;color:var(--muted)}\n.answers input[type=range]{width:100%;accent-color:var(--kb);background:none;min-height:48px;padding:0}\n.answers button.sel{background:var(--iron);color:var(--on-iron)}\n.answers button.primary{background:var(--iron);color:var(--on-iron);text-align:center;font-size:18px;margin-top:6px}\n.answers button.skip{background:none;text-align:center;text-decoration:underline}\ndetails.rules{background:var(--surface);border-radius:14px;padding:14px;margin-top:14px}\ndetails.rules summary{font-weight:700;cursor:pointer}\ndetails.rules ul{padding-left:20px;margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:15px}\na{color:var(--ink)}\n.zl{display:flex;align-items:center;gap:8px}\n.zl svg{width:54px;height:45px;flex:none}\n.zbox{display:flex;align-items:center;gap:12px;margin-top:8px;background:var(--sunk);border-radius:12px;padding:8px 10px}\n.zbox svg{width:120px;height:112px;flex:none}\n.zbox p{line-height:1.45}\n.zbox .muted{color:var(--muted)}\n#pzones{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0}\n#pzones:empty{display:none}\n#pzones svg{width:54px;height:45px;flex:none}\n/* ===== design \u00e0 plat (Souplesse) ===== */\nbutton,select,input{background:transparent;border:1.5px solid var(--iron);border-radius:12px}\nbutton.primary,button.sel{background:var(--iron);color:var(--on-iron)}\n.pill{background:none;border-radius:0;padding:0}\n#tabs{background:none;border-radius:0;padding:0;gap:0;border-bottom:1px solid var(--line)}\n#tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600}\n#tabs button.sel{background:none;color:var(--ink);border-bottom-color:var(--abf);font-weight:700}\n.card,.item,.stat,details#uex,details.rules,.answers button,.library .showlib,.gone,.zbox,.tips p,.hero,.alts .alt{background:transparent;border-radius:0;box-shadow:none}\n.card{border:0;border-top:1px solid var(--line)}\n.item{border:0;border-top:1px solid var(--line);margin-bottom:0;padding:12px 0}\n.stat{border-top:1px solid var(--line);padding:12px 0}\ndetails#uex,details.rules{border:0;border-top:1px solid var(--line);padding:12px 0}\n.hero{border:0;border-top:2px solid var(--iron);padding:14px 0}\n.answers button,.library .showlib,.zbox{border:1.5px solid var(--iron);border-radius:14px}\n.answers button.sel,.answers button.primary{background:var(--iron);color:var(--on-iron)}\n.tips p{border-left:3px solid var(--abf)}\n.thumb,.item .thumb,.alt .thumb,.big{background:transparent;border-radius:0}\n.chips button{background:transparent;border:1.5px solid var(--line);border-radius:12px}\n.chips button.sel{background:var(--iron);color:var(--on-iron);border-color:var(--iron)}\n.acts button{border-radius:12px}\nh1,h2{text-transform:uppercase;letter-spacing:.2px}\na{color:inherit}\n:host{--abf:#0E7A47}\n@media (prefers-color-scheme:dark){:host{--abf:#4FD08A}}\n.hero,.card{border-top-color:#0E7A47}\n.num,.stat b,.stat .n{color:var(--abf)}\nh1{color:#0E7A47}\nbutton.primary,button.sel,.chips button.sel,.answers button.sel,.answers button.primary{background:#0E7A47;color:#fff;border-color:#0E7A47}\n.hero,.card{border-top:3px solid #0E7A47}\n@media (prefers-color-scheme:dark){h1{color:#4FD08A}}\n/* lecteur de mobilit\u00e9 : plein \u00e9cran vert */\n#player{background:#0E7A47;color:#fff;--bg:#0E7A47;--ink:#fff;--muted:#E6F7EE;--surface:rgba(255,255,255,.14);--sunk:rgba(255,255,255,.2);--line:rgba(255,255,255,.45);--iron:#fff;--on-iron:#0E7A47;--abf:#fff;--kb:#fff;--on-kb:#0E7A47;--figbg:transparent}\n#player button{background:transparent;color:#fff;border:1.5px solid #fff}\n#player button.primary,#player #go{background:#fff;color:#0E7A47;border-color:#fff;font-weight:800}\n#player .bar{background:rgba(255,255,255,.28)}\n#player #fill,#player .bar i{background:#fff}\n#player #fig{background:rgba(255,255,255,.14);color:#fff}\n#player #time,#player #pname{color:#fff}\n#player .small,#player #pdesc,#player #next{color:#E6F7EE}\n#player .tips p{background:transparent;border-left-color:#fff;color:#fff}\n\n/* Galaxy Z Flip : lecteur d'\u00e9tirements */\n#pview,#pctl{display:contents}\n:host(.tallscr) #player main{min-height:100%;display:flex;flex-direction:column}\n:host(.tallscr) #player #pview{display:block}\n:host(.tallscr) #player #pctl{display:block;margin-top:auto;padding-bottom:max(18px,env(safe-area-inset-bottom))}\n:host(.tallscr) #controls button{padding:22px 14px;font-size:20px}\n:host(.flex) #player{overflow:hidden}\n:host(.flex) #player main{height:100%;max-width:none;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);padding:8px 18px 12px}\n:host(.flex) #player #pview{display:block;overflow-y:auto;min-height:0;padding-bottom:22px}\n:host(.flex) #player #pctl{display:flex;flex-direction:column;justify-content:flex-start;min-height:0;overflow-y:auto;padding-top:22px}\n:host(.flex) #player #pzones,:host(.flex) #player #pdesc{display:none}\n:host(.flex) #player #fig{display:none}\n:host(.flex) #time{font-size:min(84px,16vh)}\n:host(.flex) #pname{font-size:22px}\n:host(.flex) #controls button{padding:26px 14px;font-size:22px}\n:host(.cover) #player main{padding:8px 12px 12px}\n:host(.cover) #player #fig,:host(.cover) #player #pzones,:host(.cover) #player #ptips,:host(.cover) #player #pdesc{display:none}\n:host(.cover) #time{font-size:min(72px,18vh)}\n:host(.cover) #pname{font-size:22px}\n:host(.tiny) #player #fig,:host(.tiny) #player #ptips{display:none}\n:host(.tiny) #time{font-size:min(64px,18vh)}\n",MOB_HTML="<header><h1>Souplesse</h1><span class=\"pill\" id=\"streak\"></span></header>\n<nav id=\"tabs\" aria-label=\"Souplesse\"><button data-v=\"home\">\u00c9tirements</button><button data-v=\"active\">Mobilit\u00e9</button><button data-v=\"mobility\">Test</button><button data-v=\"create\">Cr\u00e9er</button><button data-v=\"progress\">Suivi</button></nav>\n<main id=\"home\">\n    <div id=\"sections\"></div>\n</main>\n<main id=\"active\" hidden><div id=\"asections\"></div></main>\n<section id=\"opts\">\n  <h2>R\u00e9glages du minuteur</h2>\n  <div class=\"row\">\n    <label>Transition\n      <select id=\"prep\"><option value=\"0\">aucune</option><option value=\"5\">5 s</option><option value=\"10\">10 s</option></select>\n    </label>\n    <label>Changement de c\u00f4t\u00e9\n      <select id=\"swap\"><option value=\"0\">sans pause</option><option value=\"3\">3 s</option><option value=\"5\">5 s</option><option value=\"8\">8 s</option><option value=\"10\">10 s</option><option value=\"15\">15 s</option><option value=\"20\">20 s</option></select>\n    </label>\n    <button id=\"voice\"></button>\n    <button id=\"test\">\ud83d\udd0a Tester le bip</button>\n  </div>\n  <p class=\"small\">Bip bip aigu : 3 s restantes. Bip bip grave : change de c\u00f4t\u00e9 ou de sens. Bip long : d\u00e9part.</p>\n</section>\n\n<main id=\"detail\" hidden>\n  <header><button id=\"back\">\u2190 Retour</button><button id=\"edit\"></button></header>\n  <h1 id=\"dtitle\"></h1>\n  <p class=\"small\" id=\"dmeta\"></p>\n  <div id=\"dlist\"></div>\n  <div class=\"sticky\"><button class=\"primary\" id=\"begin\">COMMENCER</button></div>\n</main>\n\n<main id=\"mobility\" hidden>\n  <h2>Test de mobilit\u00e9</h2>\n  <div id=\"mob\"></div>\n</main>\n\n<main id=\"test7\" hidden>\n  <header><button id=\"tquit\">\u2715 Quitter</button><span class=\"small\" id=\"tstep\"></span></header>\n  <h1 id=\"tname\"></h1>\n  <div class=\"big\" id=\"timg\"></div>\n  <p id=\"tdesc\"></p>\n  <p class=\"small\">Va seulement jusqu\u2019o\u00f9 c\u2019est confortable. D\u00e9place le curseur ou touche le rep\u00e8re le plus proche.</p>\n  <div class=\"answers\" id=\"tans\"></div>\n</main>\n\n<main id=\"create\" hidden>\n  <header><h1 id=\"ctitle\">Cr\u00e9er une routine</h1><button id=\"clear\">Vider</button></header>\n  <input id=\"rname\" maxlength=\"40\" placeholder=\"Nom de la routine\">\n  <h2>G\u00e9n\u00e9rer des \u00e9tirements</h2>\n  <div class=\"chips\" id=\"gzones\"></div>\n  <div class=\"row\" style=\"margin-top:8px\">\n    <select id=\"gdur\"><option value=\"300\">5 min</option><option value=\"600\" selected>10 min</option><option value=\"900\">15 min</option><option value=\"1200\">20 min</option></select>\n    <button id=\"gen\">\u2728 G\u00e9n\u00e9rer</button>\n  </div>\n  <h2 id=\"ccount\"></h2>\n  <div id=\"clist\"></div>\n  <h2>Ajouter des positions</h2>\n  <input id=\"search\" type=\"search\" placeholder=\"Rechercher une position\">\n  <div class=\"chips\" id=\"fkind\" style=\"margin-top:8px\"></div>\n  <div class=\"chips\" id=\"fzones\" style=\"margin:8px 0\"></div>\n  <div id=\"lib\"></div>\n  <details id=\"uex\"><summary>\uff0b Cr\u00e9er mon propre exercice</summary>\n    <input id=\"uname\" maxlength=\"40\" placeholder=\"Nom de l\u2019exercice\">\n    <textarea id=\"utext\" maxlength=\"300\" rows=\"3\" placeholder=\"Consigne (facultatif)\"></textarea>\n    <div class=\"row\"><label>Dur\u00e9e (s) <input id=\"udur\" type=\"number\" min=\"15\" max=\"300\" step=\"5\" value=\"30\" inputmode=\"numeric\"></label>\n    <label><input id=\"uside\" type=\"checkbox\"> Un c\u00f4t\u00e9 puis l\u2019autre</label></div>\n    <div class=\"row\"><label>Zone <select id=\"uzone\"></select></label></div>\n    <div class=\"row\"><label>Dessin proche de <select id=\"ulike\"></select></label></div>\n    <div class=\"row\"><button id=\"usave\" class=\"primary\">Ajouter \u00e0 la biblioth\u00e8que</button><button id=\"ucancel\">Annuler</button></div>\n    <button id=\"udel\" hidden>Supprimer cet exercice</button>\n    <p class=\"small\" id=\"umsg\"></p>\n  </details>\n  <button id=\"osrestore\" class=\"small\">Restaurer les routines Original Strength</button>\n  <div class=\"sticky\"><button class=\"primary\" id=\"saveR\">Enregistrer la routine</button></div>\n</main>\n\n<main id=\"progress\" hidden>\n  <h2>Suivi</h2>\n  <div class=\"stats\" id=\"stats\"></div>\n  <h2>5 derni\u00e8res semaines</h2>\n  <div class=\"cal\" id=\"cal\"></div>\n  <p class=\"small\">Un jour compte d\u00e8s 1 minute d\u2019\u00e9tirements ou de mobilit\u00e9 termin\u00e9e.</p>\n  <h2>Scores de mobilit\u00e9</h2>\n  <div id=\"hist\"></div>\n  <p class=\"small\" id=\"sync\"></p>\n</main>\n\n<section id=\"player\" hidden>\n<main>\n<div id=\"pview\">\n  <header><button id=\"quit\">\u2715</button><span class=\"small\" id=\"pcount\"></span><span id=\"ptotal\" class=\"small\"></span></header>\n  <div id=\"pphase\" class=\"small\"></div>\n  <div id=\"pname\"></div>\n  <div id=\"pdesc\"></div>\n  <div id=\"pzones\"></div>\n  <div id=\"fig\"></div>\n  <div id=\"time\" role=\"timer\"></div>\n  <div class=\"bar\"><i id=\"fill\"></i></div>\n  <div id=\"side\"></div>\n</div>\n<div id=\"pctl\">\n  <div id=\"next\" class=\"small\"></div>\n  <div class=\"row\" id=\"controls\">\n    <button id=\"prev\" aria-label=\"Position pr\u00e9c\u00e9dente\">\u23ee</button>\n    <button id=\"go\" class=\"primary\"></button>\n    <button id=\"skip\" aria-label=\"Position suivante\">\u23ed</button>\n  </div>\n  <div id=\"ptips\"></div>\n  <p class=\"small\" id=\"wake\"></p>\n</div>\n</main>\n</section>\n";window.mobSync=()=>{try{MOB.sync()}catch{}};
 
 /* ---------- mobilité (reprise de « Mes Étirements ») ---------- */
@@ -5413,7 +5560,11 @@ document.addEventListener("click",e=>{
  if(act==="h-del")return healthDelete(el.dataset.d);
  if(act==="import-open")return sheet(`<h2>Restaurer une sauvegarde</h2><p class="small">Choisis le fichier abf-sauvegarde.json, ou colle son contenu. Tes données actuelles seront remplacées.</p><label class="field">Fichier<input type="file" id="imp-file" accept=".json,application/json,text/plain"></label><textarea id="imp-text" placeholder="Contenu de la sauvegarde" style="min-height:120px"></textarea><button class="btn primary big" data-act="import-do">Restaurer</button>`);
  if(act==="import-do"){try{const o=JSON.parse($("#imp-text").value||"");if(o.app!=="abf"||!o.docs||typeof o.docs!=="object")throw 0;const n=Date.now();Object.keys(o.docs).forEach(k=>{if(o.docs[k]&&typeof o.docs[k]==="object")o.docs[k].updatedAt=n});docs=o.docs;hydrate();cache();Object.keys(docs).forEach(id=>{try{push(id)}catch{}});closeSheet();forceRender();toast("Sauvegarde restaurée")}catch{toast("Fichier non reconnu")}return}
- if(act==="export-json")return offer("abf-sauvegarde.json",JSON.stringify({app:"abf",exported:today(),docs},null,1));
+ if(act==="export-json"){wkSave({lastBackup:today()});return offer("abf-sauvegarde.json",JSON.stringify({app:"abf",exported:today(),docs},null,1))}
+ if(act==="wk-open")return wkShow();
+ if(act==="wk-share")return wkShare();
+ if(act==="wk-ics")return wkIcs();
+ if(act==="wk-notif"){if(!window.Notification)return toast("Notifications non disponibles ici");return Notification.requestPermission().then(r=>{wkSave({notif:r==="granted"});toast(r==="granted"?"Notifications autorisées":"Notifications refusées")})}
  if(act==="copy"){const t=$("#copytext");navigator.clipboard?.writeText(t.value).then(()=>toast("Texte copié"),()=>{t.select();toast("Sélectionné : copie-le avec le menu")});return}
  if(act==="reset")return ask("Tout effacer ?","Séances, mesures, objectifs et réglages seront supprimés définitivement.","Tout effacer",()=>{replaceAll({profile:defaultProfile()});toast("Données effacées")});
 });
