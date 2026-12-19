@@ -902,6 +902,20 @@ html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.b
 .qk button:active{transform:scale(.985)}
 .hdet.opts .optrow{padding-top:6px}
 
+/* v74 : bilan, repères de jours */
+.wkdots span{height:auto;padding:6px 0;gap:1px;grid-auto-flow:row;align-content:center;position:relative}
+.wkdots span i{font-style:normal;font-size:11px;font-weight:700;opacity:.8}
+.wkdots span em{font-style:normal;font-size:15px;font-weight:800}
+.wkdots span.now{box-shadow:inset 0 0 0 2.5px var(--kb)}
+.wkdots span.vac{background:repeating-linear-gradient(135deg,var(--sunk) 0 5px,transparent 5px 9px)}
+.wkdots span.on.vac{background:var(--iron)}
+.wkleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-top:-6px}
+.wkleg .lg{width:14px;height:14px;border-radius:5px;background:var(--sunk);display:inline-block;margin-left:8px}
+.wkleg .lg:first-child{margin-left:0}
+.wkleg .lg.now{box-shadow:inset 0 0 0 2px var(--kb)}
+.wkleg .lg.on{background:var(--iron)}
+.wkleg .lg.vac{background:repeating-linear-gradient(135deg,var(--sunk) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--line)}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -950,7 +964,7 @@ const kbTxt=(kg,n)=>`${n===1?1:2} × ${kg} kg`;
 /* ---------- state ---------- */
 const nextMonday=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return iso(d)};
 const defaultProfile=()=>({startDate:"2026-11-30",spacing:"lmv",pressLoad:12,abcLoad:12,cycle:1,interval:60,sound:true,coach:true,soundKind:"classic",bigTouch:false,kbCount:2,auto:true,warmup:true,extras:true,bench:true,pullMax:14,gap:5,swap:5,quotes:true,myQuotes:[],repSec:4,setupSec:10,blockRest:90,
- restShort:30,restMid:60,restLong:120,heavy:false,pressSets:[],padelOff:[],forceDays:[2,4,6],overrides:{},goals:[],plans:[],progs:[],off:{},vacs:[],measures:[],dismissed:{},updatedAt:0});
+ restShort:30,restMid:60,restLong:120,heavy:false,pressSets:[],padelOff:[],padelLog:[],forceDays:[2,4,6],overrides:{},goals:[],plans:[],progs:[],off:{},vacs:[],measures:[],dismissed:{},updatedAt:0});
 let docs={};           // id -> document (profile, c1-w1d1, …)
 let P=defaultProfile();
 const sid=(c,w,d)=>`c${c}-w${w}d${d}`;
@@ -1889,7 +1903,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 73</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 74</p></div></section>`;
 }
 
 function viewGuide(){
@@ -2580,7 +2594,7 @@ function xDraw(){
   if(!prep&&s.fb!==undefined&&!xTimed())h+=`<div class="ctl fbq"><button class="btn big" data-act="x-fb" data-v="easy">Facile</button><button class="btn primary big" data-act="x-fb" data-v="ok">Bien</button><button class="btn big" data-act="x-fb" data-v="hard">Dur</button></div><button class="btn" data-act="x-pause">${X.heldAt?"Reprendre":"Pause"}</button>`;
   else if(!prep&&!xTimed())h+=`<div class="ctl"><button class="btn primary big" data-act="x-next">${s.kit?"Je suis prêt":"Fait"}</button><button class="btn" data-act="x-pause">${X.heldAt?"Reprendre":"Pause"}</button></div>`;
   else h+=`<div class="ctl"><button class="btn primary big" data-act="x-pause">${f.paused?"Reprendre":"Pause"}</button><div class="btns">${w&&!prep&&(s.k==="work"||s.ready)&&!s.final?'<button class="btn" data-act="x-skipmove">Passer cet exercice</button>':""}<button class="btn" data-act="x-next">${prep?"Commencer maintenant":s.final?"Commencer la séance":s.ready?"Je suis prêt":rest?"Passer le repos":"Fini, passer à la suite"}</button></div></div><button class="btn" data-act="x-more">Ajouter 15 secondes</button>`;
-  h+=`<div class="btns"><button class="btn" data-act="x-back" ${X.i?"":"disabled"}>Étape précédente</button>${w?(X.then?'<button class="btn" data-act="x-skip">Passer l\'échauffement</button>':""):'<button class="btn" data-act="x-end">Terminer et noter</button>'}</div>`;
+  h+=`<div class="btns"><button class="btn" data-act="x-back" ${X.i?"":"disabled"}>Étape précédente</button>${w?(X.then?'<button class="btn" data-act="x-skip">Passer l\'échauffement</button>':X.prog==="wupadel"?'<button class="btn" data-act="x-padel-done">Terminer l\'échauffement</button>':""):'<button class="btn" data-act="x-end">Terminer et noter</button>'}</div>`;
  }
  $("#run").innerHTML=h+"</div></div>";zones();xLast=null;
 }
@@ -2669,6 +2683,7 @@ if(act==="x-unshift"){const a=[...(P.shifts||[])];if(!a.length)return;a.pop();P.
  if(!X)return;
  wakeUp();xBeat=Date.now();
  if(act==="x-skip")return wuEnd(false);
+ if(act==="x-padel-done"&&X?.warm){const n=padelMark();clearInterval(xTicker);X=null;closeRun();return toast(n?"Échauffement terminé : padel compté":"Échauffement terminé")}
  if(act==="x-padel"){
   if(X.started)return;
   const n=el.dataset.name,off=new Set(P.padelOff||[]);off.has(n)?off.delete(n):off.add(n);
@@ -3298,7 +3313,6 @@ const lightOf=load=>load<=14?12:clamp(Math.round(load*.67/2)*2,12,load-2);
 // Échauffement padel : 8 minutes, debout, sans raquette. [zone, mouvement, secondes, consigne, changer de jambe à mi-temps]
 const PADEL=[
  ["Départ","Trot sur place",20,"Léger, bras relâchés. Monte en rythme doucement."],
- ["Départ","Pas chassés",20,"Quelques pas à droite puis à gauche, genoux souples."],
  ["Hanches","Balanciers de jambe",30,"Une main sur la grille, balance une jambe d'avant en arrière. Change de jambe au signal.",true,"jambe"],
  ["Hanches","Fentes latérales",25,"Hanches en arrière, l'autre jambe tendue. Change de côté au signal.",true,"côté"],
  ["Hanches","Grandes fentes avec rotation",25,"Grand pas, main au sol ou sur le genou, ouvre l'autre bras. Change de jambe au signal.",true,"jambe"],
@@ -3309,12 +3323,12 @@ const PADEL=[
  ["Épaules","Rotations d'épaules, coudes pliés",25,"Coudes à hauteur d'épaule et pliés : avant-bras vers le haut puis vers le bas, lentement."],
  ["Chevilles","Genou vers la grille",25,"Debout, un pied devant : avance le genou, talon collé. Change de pied au signal.",true,"côté"],
  ["Chevilles","Montées sur les pointes",15,"Monte haut, redescends en contrôlant."],
- ["Chevilles","Petits rebonds",15,"Sur l'avant des pieds, réception souple et silencieuse."],
- ["Poignets","Cercles doux des poignets",15,"Dans un sens, puis dans l'autre au signal, sans forcer.",true,"sens"],
- ["Poignets","Flexions et extensions des poignets",15,"Mains vers le haut puis vers le bas, amplitude confortable."],
- ["Poignets","Rotations des avant-bras",10,"Coudes au corps, paumes vers le haut puis vers le bas."],
- ["Final","Saut d'allègement et déplacements",30,"Petit saut, puis deux ou trois pas d'un côté et reviens. De plus en plus vite."]
+ ["Poignets","Cercles doux des poignets",20,"Bras tendus devant toi, poings fermés sans serrer. Dessine de petits cercles avec les poings, le coude reste immobile. Au signal, change de sens.",true,"sens"],
+ ["Poignets","Flexions et extensions des poignets",20,"Bras tendus devant toi. Plie les poignets pour pointer les doigts vers le sol, puis relève-les vers le plafond, comme un signe « stop » puis « coucou ». Une seconde par sens, sans forcer."],
+ ["Poignets","Rotations des avant-bras",15,"Coudes collés au corps et pliés à angle droit, avant-bras devant toi. Tourne les paumes vers le plafond, puis vers le sol, comme pour tourner une poignée de porte. Seuls les avant-bras bougent."],
 ];
+// Chaque échauffement padel terminé (ou terminé à la main) compte une partie. Un seul compte par tranche de 3 h.
+const padelMark=()=>{const t=Date.now(),a=(Array.isArray(P.padelLog)?P.padelLog:[]).filter(isNum);if(a.length&&t-a[a.length-1]<108e5)return false;P.padelLog=[...a,t].slice(-400);saveProfile();return true};
 const padelNames=()=>PADEL.map(x=>x[1]);
 // exercices retirés par l'utilisateur (on en garde toujours au moins un)
 const cleanPadelOff=a=>{const off=(Array.isArray(a)?a:[]).filter(n=>padelNames().includes(n));return off.length>=PADEL.length?off.slice(1):off};
@@ -3400,8 +3414,8 @@ function wuStart(id,then){
 }
 // Fin (ou saut) de l'échauffement : on passe à la séance ; chain = lancer le premier bloc tout seul.
 function wuEnd(chain){
- const then=X.then;clearInterval(xTicker);X=null;
- if(!then){closeRun();return toast(chain?"Échauffement terminé":"Échauffement fermé")}
+ const then=X.then,pad=X.prog==="wupadel"&&chain&&!then&&padelMark();clearInterval(xTicker);X=null;
+ if(!then){closeRun();return toast(chain?(pad?"Échauffement terminé : padel compté":"Échauffement terminé"):"Échauffement fermé")}
  if(then.prog){xStart(then.prog);if(chain&&X&&P.auto&&!X.started){X.started=Date.now()+10000;X.idle=0;X.heldAt=0;X.prep=true;X.phase={len:10,end:Date.now()+10000,paused:0};xSaveRun();xDraw()}return}
  startRun(then.w,then.d);
  if(chain&&run&&isAuto()){startBlock();saveRun();drawRun()}
@@ -4072,13 +4086,13 @@ function healthDelete(date){
 // Une famille ne sert qu'une fois par routine : pas deux variantes du même geste.
 // Les postures avancées (chandelle, charrue, grand écart…) et le gainage ne sont jamais choisis automatiquement.
 const STATIC={
- ha:[["Fente Avant","fente"],["Chiffre Quatre Couché","fessier"],["Posture de la Grenouille","adducteurs"],["Pigeon","fessier"],["Étirement au Canapé","fente","banc"],["Papillon","adducteurs"],["Pose de Lézard","fente"]],
- is:[["Ischio Couché","ischio-dos"],["Pince","pince"],["Fente Inversée","ischio-genou"],["Sauteur de Haie","pince"],["Jambes contre le Mur","ischio-dos"]],
+ ha:[["Fente Avant","fente"],["Chiffre Quatre Couché","fessier"],["Posture de la Grenouille","adducteurs"],["Pigeon","fessier"],["Étirement au Canapé","fente","banc"],["Papillon","adducteurs"],["Pose de Lézard","fente"],["Fente de Côté","fente-cote"],["Bascules 90/90","9090"],["Étirement du Psoas au Mur","psoas"],["Le Grand Étirement","grand"],["Cercles de Hanche Contrôlés","cercles-hanche"]],
+ is:[["Ischio Couché","ischio-dos"],["Pince","pince"],["Fente Inversée","ischio-genou"],["Sauteur de Haie","pince"],["Jambes contre le Mur","ischio-dos"],["Posture du Grand Angle","grand-angle"],["Flexion Avant","debout-avant"]],
  qu:[["Étirements des Quads","quad-couche"],["Étirement au Canapé","fente","banc"],["Quadriceps à Genoux","fente"]],
- mo:[["Mollet au Mur","mollet"],["Mollet Genou Plié","soleaire"],["Chien Tête en Bas","chien"]],
- ep:[["Pectoral au Mur","pectoraux"],["Pose de Chiot","dorsaux"],["Tricep au Dessus de la Tête","triceps"],["Câlin à un Bras","arriere"],["Rotation d’Épaule au Sol","rotation-ep"],["Étirement Thoracique sur Banc","dorsaux","banc"],["Suspension à la Barre","dorsaux","barre"]],
- do:[["Posture de l’Enfant","enfant"],["Cobra","extension"],["Torsion Allongée","rotation"],["Enfiler l’Aiguille","aiguille"],["Rouleau Dorsal","extension","rouleau"]],
- nu:[["Inclinaison de Nuque","nuque-cote"],["Rotation de Nuque","nuque-rotation"]],
+ mo:[["Mollet au Mur","mollet"],["Mollet Genou Plié","soleaire"],["Chien Tête en Bas","chien"],["Genou au Mur","genou-mur"],["Thunderbolt","orteils"],["Cercles de Chevilles","chevilles"]],
+ ep:[["Pectoral au Mur","pectoraux"],["Pose de Chiot","dorsaux"],["Tricep au Dessus de la Tête","triceps"],["Câlin à un Bras","arriere"],["Rotation d’Épaule au Sol","rotation-ep"],["Étirement Thoracique sur Banc","dorsaux","banc"],["Suspension à la Barre","dorsaux","barre"],["Anges au Mur","anges"],["Cercles d’Épaule Contrôlés","cercles-ep"],["Ouverture du Torse","ouverture"]],
+ do:[["Posture de l’Enfant","enfant"],["Cobra","extension"],["Torsion Allongée","rotation"],["Enfiler l’Aiguille","aiguille"],["Rouleau Dorsal","extension","rouleau"],["Chat-Vache","chat-vache"],["Rotation Thoracique","rotation-th"],["Livre Ouvert","livre"],["Flexion Latérale Debout","lateral"]],
+ nu:[["Inclinaison de Nuque","nuque-cote"],["Rotation de Nuque","nuque-rotation"],["Menton Rentré","menton"],["Demi-cercles de Nuque","nuque-demi"]],
  po:[["Extension du Poignet","poignet-ext"],["Flexion du Poignet","poignet-flex"],["Prière","poignet-ext"]]
 };
 // Routine après la séance : les zones que les mouvements font travailler, dans l'ordre d'importance.
@@ -4104,10 +4118,12 @@ const holdOf=(p,zone)=>zone==="nu"||zone==="po"?(p.b?60:45):(p.b?90:60);
 /* Construit une routine d'étirements tenus. slots = zones dans l'ordre ("ep:dorsaux" impose la famille).
    Chaque position n'apparaît qu'une fois : le temps restant allonge la tenue (zones faibles d'abord)
    ou ajoute un autre geste. */
-function buildRoutine({slots,weak=[],seconds,equip,find}){
+function buildRoutine({slots,weak=[],seconds,equip,find,rot=0}){
  const picks=[],families=new Set(),names=new Set(),room=()=>seconds-picks.reduce((a,x)=>a+x.d,0);
  const add=(slot,why)=>{const[zone,fam]=slot.split(":");
-  const c=STATIC[zone]?.find(([n,f,tool])=>!names.has(n)&&!families.has(f)&&(!fam||f===fam)&&allowed(tool,equip));
+  // le choix tourne avec la date (rot) : même zone, autre mouvement d'un jour à l'autre
+  const cs=(STATIC[zone]||[]).filter(([n,f,tool])=>!names.has(n)&&!families.has(f)&&(!fam||f===fam)&&allowed(tool,equip)),
+   c=cs.length?cs[(rot+zone.charCodeAt(0)+picks.length)%cs.length]:null;
   if(!c)return false;const p=find(c[0]);let d=holdOf(p,zone);
   if(d>room()){d=p.b?60:30;if(d>room()+15)return false}
   picks.push({n:c[0],d,zone,why:why||ZONES_NAME[zone],prio:weak.includes(zone)});names.add(c[0]);families.add(c[1]);return true};
@@ -4118,7 +4134,7 @@ function buildRoutine({slots,weak=[],seconds,equip,find}){
  const covered=slot=>{const[zone,fam]=slot.split(":");return fam?families.has(fam):picks.some(x=>x.zone===zone)};
  // 1. les zones faibles ; 2. chaque zone (ou famille imposée) de la liste pas encore couverte
  weak.forEach(z=>add(z,why(z)));
- for(const s of slots){if(room()<30)break;if(!covered(s))add(s,why(s))}
+ for(const s of slots){if(room()<30)break;const z=rot%2&&s.includes(":")?s.split(":")[0]:s;if(!covered(z))add(z,why(s))}
  // 3. tenue plus longue : les priorités, puis tout le monde (mieux que multiplier les variantes)
  longer(true);longer(false);
  // 4. s'il reste du temps, d'autres exercices, d'abord pour les zones faibles
@@ -4255,17 +4271,20 @@ function wkStats(m0=monday(today())){
  const e=addDays(m0,6),inW=d=>typeof d==="string"&&d>=m0&&d<=e;
  const dn=done(),abf=dn.filter(s=>inW(s.date)).length,lib=libSessions().filter(s=>inW(s.date));
  const isPadel=s=>/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||""));
- const force=lib.filter(s=>s.prog==="force").length,padel=lib.filter(isPadel).length,other=lib.length-force-padel;
+ const force=lib.filter(s=>s.prog==="force").length,padel=(Array.isArray(P.padelLog)?P.padelLog:[]).filter(t=>isNum(t)&&inW(iso(new Date(t)))).length,other=lib.length-force-lib.filter(isPadel).length;
  const md=docs.mob?.days||{},mob=Object.keys(md).filter(k=>inW(k)&&(md[k]?.s||0)>=60).length;
  const hd=healthDays(),sl=Object.keys(hd).filter(k=>inW(k)&&isNum(hd[k].z)&&hd[k].z>0).map(k=>hd[k].z);
  const sleep=sl.length?sl.reduce((a,b)=>a+b,0)/sl.length:null;
  const ms=measuresSorted().filter(m=>isNum(m.weight)),inM=ms.filter(m=>inW(m.date)),prev=ms.filter(m=>m.date<m0).pop();
  const w=inM.length?inM[inM.length-1].weight:null,dw=w!=null&&prev?Math.round((w-prev.weight)*10)/10:null;
  const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return dn.some(s=>s.date===d)||lib.some(s=>s.date===d)||(md[d]?.s||0)>=60});
- return {m0,e,abf,plan:P.off?.abf?0:3,force,padel,other,mob,sleep,w,dw,days,end:today()>=e};
+ const plan=P.off?.abf?0:calItems(730).items.filter(i=>i.kind==="abf"&&i.date>=m0&&i.date<=e).length;
+ const vac=[0,1,2,3,4,5,6].map(i=>inVac(addDays(m0,i)));
+ return {m0,e,abf,plan,force,padel,other,mob,sleep,w,dw,days,vac,end:today()>=e};
 }
 function wkAdvice(s){
  const miss=s.plan-s.abf;
+ if(s.vac.some(Boolean)&&miss>0&&!s.end)return "Semaine de vacances : tes séances ABF sont décalées, rien à rattraper.";
  if(s.padel&&s.mob<2)return "Padel cette semaine : ajoute 5 à 10 min de mobilité hanches et épaules.";
  if(s.sleep!=null&&s.sleep<390)return `Sommeil court (${hSleep(s.sleep)} en moyenne) : garde les charges et vise 7 h.`;
  if(miss>0&&s.plan)return s.end?`Il manque ${miss} séance${miss>1?"s":""} ABF : place-${miss>1?"les":"la"} en début de semaine prochaine.`:`Il reste ${miss} séance${miss>1?"s":""} ABF à faire cette semaine.`;
@@ -4275,10 +4294,11 @@ function wkAdvice(s){
 const wkRange=s=>`${fmtDay(s.m0)} au ${fmtDay(s.e)}`;
 const wkBackupDue=()=>{const b=WK().lastBackup;if(!b)return done().length>=3;return Math.round((parseDay(today())-parseDay(b))/864e5)>=7};
 function wkHtml(){
- const s=wkStats(),L=["L","M","M","J","V","S","D"],pct=s.plan?Math.min(100,Math.round(s.abf/s.plan*100)):0;
+ const s=wkStats(),L=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],pct=s.plan?Math.min(100,Math.round(s.abf/s.plan*100)):0;
  const tile=(n,l)=>`<div class="wkt"><b>${n}</b><span>${l}</span></div>`;
- return `<div class="wk"><div class="wkd">Semaine du ${esc(wkRange(s))}</div><h2>Bilan de la semaine</h2>
- <div class="wkdots">${s.days.map((on,i)=>`<span class="${on?"on":""}">${L[i]}</span>`).join("")}</div>
+ return `<div class="wk"><div class="wkd">Aujourd'hui : ${esc(fmtDay(today(),true))}</div><h2>Bilan de la semaine</h2>
+ <div class="wkdots">${s.days.map((on,i)=>{const d=addDays(s.m0,i);return `<span class="${on?"on":""} ${d===today()?"now":""} ${s.vac[i]?"vac":""}" aria-label="${esc(fmtDay(d,true))}${on?", séance faite":""}${d===today()?", aujourd'hui":""}"><i>${L[i]}</i><em>${parseDay(d).getDate()}</em></span>`}).join("")}</div>
+ <div class="wkleg"><span class="lg now"></span>aujourd'hui<span class="lg on"></span>séance faite${s.vac.some(Boolean)?'<span class="lg vac"></span>vacances':""}</div>
  <div class="wkhero"><div class="wkbig"><b>${s.abf}</b><span>${s.plan?`sur ${s.plan} séances ABF`:"séance"+(s.abf>1?"s":"")+" ABF"}</span></div><div class="wkbar"><i style="width:${pct}%"></i></div></div>
  <div class="wkgrid">${tile(s.force,"renfo")}${tile(s.mob,"mobilité")}${tile(s.padel,"padel")}${s.other?tile(s.other,"autres"):""}</div>
  <div class="wkrow"><div><span>Sommeil moyen</span><b>${s.sleep!=null?hSleep(s.sleep):"–"}</b></div><div><span>Poids</span><b>${s.w!=null?String(s.w).replace(".",",")+" kg":"–"}${s.dw?` <em class="${s.dw<0?"dn":"up"}">${s.dw>0?"+":"−"}${String(Math.abs(s.dw)).replace(".",",")}</em>`:""}</b></div></div>
@@ -4314,7 +4334,7 @@ function wkRemind(){
 function padelNote(){
  try{
   if(!WK().padel)return "";const t=today();
-  if(!libSessions().some(s=>s.date===t&&/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||""))))return "";
+  if(!libSessions().some(s=>s.date===t&&/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||"")))&&!(Array.isArray(P.padelLog)?P.padelLog:[]).some(x=>isNum(x)&&iso(new Date(x))===t))return "";
   if((docs.mob?.days?.[t]?.s||0)>=60)return "";
   return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">8 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob">Étirements après le padel</button></div></div>`;
  }catch{return ""}
@@ -4715,7 +4735,7 @@ const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+S
 const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
 
 /* ---------- sauvegarde : document « mob » du carnet ---------- */
-const blank=()=>({days:{},tests:{},custom:osSeeds(),osSeeded:1,userEx:[],over:{},edits:{},prep:5,voice:false,protoDur:480,equip:{barre:true},t:0});
+const blank=()=>({days:{},tests:{},custom:osSeeds(),osSeeded:1,userEx:[],over:{},edits:{},prep:5,voice:false,protoDur:900,d15:1,equip:{barre:true},t:0});
 // reconstruit chaque champ avec le bon type (sauvegarde en ligne ou fichier importé)
 function clean(o){
   const S=blank();if(!o||typeof o!=="object"||o.deleted){regUser([]);return S}
@@ -4741,7 +4761,7 @@ function clean(o){
   // positions retirées ("") ou remplacées dans les routines proposées
   for(const [k,v] of Object.entries(o.edits||{})){if(!v||typeof v!=="object")continue;
     const m=Object.fromEntries(Object.entries(v).filter(([n,to])=>find(n)&&(to===""||find(to))));if(Object.keys(m).length)S.edits[k.slice(0,40)]=m}
-  S.prep=[0,5,10].includes(o.prep)?o.prep:5;S.voice=!!o.voice;S.protoDur=num(o.protoDur,60,3600,480);if(o.equip&&typeof o.equip==="object")S.equip=Object.fromEntries(["barre","banc","rouleau"].map(k=>[k,!!o.equip[k]]));S.t=num(o.t,0,1e14,0);
+  S.prep=[0,5,10].includes(o.prep)?o.prep:5;S.voice=!!o.voice;S.protoDur=o.d15?num(o.protoDur,60,3600,900):900;S.d15=1;if(o.equip&&typeof o.equip==="object")S.equip=Object.fromEntries(["barre","banc","rouleau"].map(k=>[k,!!o.equip[k]]));S.t=num(o.t,0,1e14,0);
   return S;
 }
 let S=blank();
@@ -4833,7 +4853,9 @@ function lines(r){
 // durée du remplaçant : même temps par côté que la position remplacée, dans les limites habituelles
 const durFor=(old,d,name)=>{const p=find(name),side=d/(find(old).b?2:1);return Math.max(30,Math.min(maxHold(p,p.z[0]),Math.round(side*(p.b?2:1)/15)*15))};
 const steps=r=>lines(r).filter(x=>!x[4]);
-const make=(slots,seconds,weak=[])=>buildRoutine({slots,weak,seconds,equip:S.equip,find});
+const make=(slots,seconds,weak=[],rot=0)=>buildRoutine({slots,weak,seconds,equip:S.equip,find,rot});
+// numéro du jour : la routine du jour change chaque jour
+const dayRot=()=>Math.round(parseDay(today()).getTime()/864e5);
 const TZ="Étirements par zone",TD="Corps entier, par durée";
 const kitKey=()=>["barre","banc","rouleau"].filter(k=>S.equip[k]).join("");
 const built=()=>[
@@ -4895,7 +4917,7 @@ function choice(){
 }
 function protocol(){
   const {ctx}=choice(),weak=weakZones(lastScores());
-  return {id:["p",ctx,protoMin(),kitKey(),weak.join("")].join("-"),base:"p-"+ctx,g:"",t:CTX_NAME[ctx],auto:true,p:make(AFTER[ctx],protoMin()*60,weak)};
+  const rot=dayRot();return {id:["p",ctx,protoMin(),kitKey(),weak.join(""),"r"+rot%997].join("-"),base:"p-"+ctx,g:"",t:CTX_NAME[ctx],auto:true,p:make(AFTER[ctx],protoMin()*60,weak,rot)};
 }
 function chips(list,current,pickIt){
   const c=el("div","chips");
@@ -5528,7 +5550,7 @@ function cleanBackup(raw){
   if(m)out[id]={cycle:+m[1],week:+m[2],day:+m[3],date:day(d.date),skipped:!!d.skipped,kb:kbOf(d),press:num(d.press,0,999,0),abc:num(d.abc,0,999,0),pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),abcSec:num(d.abcSec,0,36000,null),difficulty:num(d.difficulty,1,10,null),reserve:["0","1-3","4+"].includes(d.reserve)?d.reserve:null,technique:d.technique!==false,pain:!!d.pain,notes:String(d.notes||"").slice(0,2000)};
   if(id==="profile"){const b=defaultProfile(),o={};
    for(const[k,v]of Object.entries(d.overrides||{})){if(/^c\d{1,2}-w[1-8]d[1-3]$/.test(k)&&v){const e={};if(pair(v.press))e.press=pair(v.press);if(pair(v.abc))e.abc=pair(v.abc);o[k]=e}}
-   out.profile={...b,coach:d.coach!==false,soundKind:["classic","soft","bell"].includes(d.soundKind)?d.soundKind:"classic",lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
+   out.profile={...b,coach:d.coach!==false,soundKind:["classic","soft","bell"].includes(d.soundKind)?d.soundKind:"classic",lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),padelLog:(Array.isArray(d.padelLog)?d.padelLog:[]).filter(x=>typeof x==="number"&&Number.isFinite(x)&&x>0).slice(-400),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
     restShort:num(d.restShort,5,600,30),restShort2:num(d.restShort2,5,600,num(d.restShort,5,600,30)),restMid:num(d.restMid,5,600,60),restLong:num(d.restLong,5,600,120),overrides:o,dismissed:{},
     goals:(Array.isArray(d.goals)?d.goals:[]).filter(g=>g&&METRICS[g.metric]&&isNum(g.value)).map((g,i)=>({id:"g"+i+Date.now(),metric:g.metric,value:g.value,due:g.due?day(g.due):null,from:num(g.from,0,9999,null)})),
     measures:(Array.isArray(d.measures)?d.measures:[]).filter(x=>x).map((x,i)=>({id:"m"+i+Date.now(),date:day(x.date),weight:num(x.weight,0,400,null),waist:num(x.waist,0,300,null),sleep:num(x.sleep,0,24,null),protein:num(x.protein,0,600,null),photo:!!x.photo}))};
