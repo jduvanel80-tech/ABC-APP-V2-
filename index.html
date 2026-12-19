@@ -1878,7 +1878,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 68</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 69</p></div></section>`;
 }
 
 function viewGuide(){
@@ -4308,11 +4308,23 @@ function padelNote(){
   return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">8 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob">Étirements après le padel</button></div></div>`;
  }catch{return ""}
 }
-function wkIcs(){
+function wkPlan(){
  const c=WK(),by=["SU","MO","TU","WE","TH","FR","SA"],d=new Set((P.spacing==="lms"?[1,3,6]:[1,3,5]).concat(P.forceDays||[]));
- const [h,m]=c.time.split(":"),p=n=>String(n).padStart(2,"0"),t=today().replace(/-/g,"");
- const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Carnet Armor Building//FR","BEGIN:VEVENT","UID:carnet-rappel@armor-building","DTSTAMP:"+t+"T000000Z",`DTSTART:${t}T${p(h)}${p(m)}00`,"DURATION:PT45M",`RRULE:FREQ=WEEKLY;BYDAY=${[...d].map(i=>by[i]).join(",")}`,"SUMMARY:Séance Armor Building","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Séance du jour","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ let first=today();for(let i=0;i<7&&!d.has(parseDay(first).getDay());i++)first=addDays(first,1);
+ const [h,m]=c.time.split(":"),p=n=>String(n).padStart(2,"0"),day=first.replace(/-/g,""),end=new Date(2000,0,1,+h,+m+45);
+ return {rule:"FREQ=WEEKLY;BYDAY="+[...d].map(i=>by[i]).join(","),start:`${day}T${p(h)}${p(m)}00`,end:`${day}T${p(end.getHours())}${p(end.getMinutes())}00`};
+}
+async function wkIcs(){
+ const z=wkPlan();
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Carnet Armor Building//FR","BEGIN:VEVENT","UID:carnet-rappel@armor-building","DTSTAMP:"+z.start.slice(0,8)+"T000000Z","DTSTART:"+z.start,"DTEND:"+z.end,"RRULE:"+z.rule,"SUMMARY:Séance Armor Building","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Séance du jour","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ const f=new File([ics],"carnet-rappels.ics",{type:"text/calendar"});
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:"Rappels de séance"});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("Fichier téléchargé : ouvre-le pour l'ajouter");return}catch{}
  offer("carnet-rappels.ics",ics);
+}
+function wkGcal(){
+ const z=wkPlan(),u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Séance Armor Building")+"&dates="+z.start+"/"+z.end+"&ctz="+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris")+"&recur="+encodeURIComponent("RRULE:"+z.rule)+"&details="+encodeURIComponent("Séance du jour");
+ const w=window.open(u,"_blank");if(!w)location.href=u;
 }
 async function wkOffline(){
  const el=document.getElementById("offl");if(!el||el.dataset.done)return;el.dataset.done=1;
@@ -4325,8 +4337,8 @@ const wkSettings=()=>{const c=WK();return `<section class="block"><h2>Rappels</h
  <label class="field">Rappel de séance<select id="wk-on">${opts([[false,"Désactivé"],[true,"Activé"]],c.on)}</select></label>
  <label class="field">Heure du rappel<input type="time" id="wk-time" value="${esc(c.time)}"></label>
  <label class="field">Étirements après le padel<select id="wk-padel">${opts([[true,"Me le rappeler"],[false,"Non"]],c.padel)}</select></label>
- <div class="btns"><button class="btn" data-act="wk-notif">Autoriser les notifications</button><button class="btn" data-act="wk-ics">Ajouter à mon agenda</button></div>
- <p class="small muted">Le rappel s'affiche quand l'app est ouverte. Pour un rappel qui sonne app fermée, ajoute-le à ton agenda.</p></div></section>`};
+ <div class="btns"><button class="btn" data-act="wk-notif">Autoriser les notifications</button><button class="btn" data-act="wk-gcal">Ajouter à Google Agenda</button><button class="btn" data-act="wk-ics">Envoyer le fichier .ics</button></div>
+ <p class="small muted">Le rappel s'affiche quand l'app est ouverte. Pour un rappel qui sonne app fermée, ajoute-le à Google Agenda (le plus simple).</p></div></section>`};
 const wkDataInfo=()=>`<p class="small">Dernière sauvegarde : <strong>${WK().lastBackup?esc(fmtDay(WK().lastBackup,true)):"aucune"}</strong>. Le dimanche, l'app te propose de sauvegarder.</p><p class="small">Mode hors-ligne : <strong id="offl">vérification…</strong></p>`;
 document.addEventListener("change",e=>{
  const t=e.target;if(!t||!/^wk-/.test(t.id||""))return;
@@ -5564,6 +5576,7 @@ document.addEventListener("click",e=>{
  if(act==="wk-open")return wkShow();
  if(act==="wk-share")return wkShare();
  if(act==="wk-ics")return wkIcs();
+ if(act==="wk-gcal")return wkGcal();
  if(act==="wk-notif"){if(!window.Notification)return toast("Notifications non disponibles ici");return Notification.requestPermission().then(r=>{wkSave({notif:r==="granted"});toast(r==="granted"?"Notifications autorisées":"Notifications refusées")})}
  if(act==="copy"){const t=$("#copytext");navigator.clipboard?.writeText(t.value).then(()=>toast("Texte copié"),()=>{t.select();toast("Sélectionné : copie-le avec le menu")});return}
  if(act==="reset")return ask("Tout effacer ?","Séances, mesures, objectifs et réglages seront supprimés définitivement.","Tout effacer",()=>{replaceAll({profile:defaultProfile()});toast("Données effacées")});
