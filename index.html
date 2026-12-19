@@ -934,6 +934,37 @@ html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.b
 .qk .qk-main b{font-size:17px;font-family:inherit;letter-spacing:0}
 .qk{grid-auto-rows:1fr}
 
+/* v87 : réglages groupés, padel manuel, objectifs */
+details.setgrp{background:var(--surface);border-radius:16px;margin:0 0 10px;box-shadow:inset 0 0 0 1.5px var(--line)}
+details.setgrp>summary{list-style:none;cursor:pointer;padding:16px;display:grid;gap:2px;min-height:60px;align-content:center;position:relative}
+details.setgrp>summary::-webkit-details-marker{display:none}
+details.setgrp>summary::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%) rotate(90deg);font-size:26px;color:var(--muted);transition:transform .2s}
+details.setgrp[open]>summary::after{transform:translateY(-50%) rotate(-90deg)}
+details.setgrp>summary b{font-size:18px}details.setgrp>summary span{font-size:13px;color:var(--muted)}
+details.setgrp .setin{padding:0 16px 16px}
+details.setgrp .panel{background:transparent;box-shadow:none;padding:0;border:0}
+details.setgrp .panel>h3:first-child{display:none}
+details.setgrp .block{margin-top:6px}
+details.setgrp .block>h2{font-size:17px;margin:10px 0 6px}
+.qkw{display:grid;gap:8px}
+.qkline{display:flex;justify-content:center;align-items:center;gap:12px;min-height:44px;font-weight:700;font-size:15px}
+.qkline button{background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;font:inherit;font-weight:700;cursor:pointer}
+.qkline span{color:var(--good)}
+.wkgoals{display:grid;gap:10px}
+.wkg>div:first-child{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.wkg>div:first-child span{color:var(--muted);font-weight:600}
+ul.moves .fig.mini{width:76px;padding:4px}
+html:not(.flex):not(.cover):not(.tiny) .overlay.ov-mob .stage:has(.fig) .fig{width:min(140px,36vw);padding:4px}
+
+.tr h3{font-size:15px;margin:0 0 6px}
+.trb{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:88px;align-items:end}
+.trb>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%}
+.trb b{font-size:12px;min-height:14px}
+.trb i{display:block;width:100%;background:var(--muted);opacity:.55;border-radius:6px 6px 2px 2px}
+.trb i.now{background:var(--iron);opacity:1}
+.trl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;text-align:center;font-size:11px;color:var(--muted);margin-top:3px}
+.trw{width:100%;height:auto}.trw2{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1646,7 +1677,8 @@ function abfFlow(){
 }
 function abfProg(){const k=done().length+1;return `<div class="abfprog"><div class="small muted">${k<=24?`Séance ${k} sur 24`:"Cycle terminé"}, cycle ${P.cycle}</div>${plates()}</div>`}
 let HOFF=0,TLINKS="",HDATE=null;
-const quickBar=()=>`<div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>${Math.round(totals(wuSteps("padel")).sec/60)} min · avant de jouer</i></button><button class="qk-s" data-act="mob-go" data-k="s"><b>Étirements</b><i>Passifs, du jour</i></button><button class="qk-s" data-act="mob-go" data-k="a"><b>Mobilité</b><i>Actives, du jour</i></button><button class="qk-s qk-w" data-act="wk-open"><b>Bilan</b><i>Sommeil et poids</i></button></div>`;
+const SETOPEN={};
+const quickBar=()=>`<div class="qkw"><div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>${Math.round(totals(wuSteps("padel")).sec/60)} min · avant de jouer</i></button><button class="qk-s" data-act="mob-go" data-k="s"><b>Étirements</b><i>Passifs, du jour</i></button><button class="qk-s" data-act="mob-go" data-k="a"><b>Mobilité</b><i>Actives, du jour</i></button><button class="qk-s qk-w" data-act="wk-open"><b>Bilan</b><i>Sommeil et poids</i></button></div><div class="qkline">${padelDay()?'<span>✓ Padel noté aujourd\'hui</span><button data-act="pad-undo">Annuler</button>':'<button data-act="pad-played">J\'ai joué au padel</button>'}</div></div>`;
 const weekDays=()=>{const t=today(),m0=monday(t),ds=new Set([...done().map(s=>s.date),...libSessions("force").map(s=>s.date),...calItems().items.filter(x=>x.done).map(x=>x.date)]),pl=new Set(calItems().items.filter(x=>!x.done).map(x=>x.date));return [0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return {d,on:ds.has(d),pl:!ds.has(d)&&d>=t&&pl.has(d),i}})};
 // Semaine en pastilles, toujours visible sous la carte : un clic ouvre la séance du jour.
 function dayDots(){
@@ -1864,6 +1896,7 @@ function viewProgress(){
  <div class="tiles"><div class="tile"><span class="num">${best("abc")}</span>tours d'ABC, record</div><div class="tile"><span class="num">${best("press")}</span>reps de press, record</div><div class="tile"><span class="num">${all.length}</span>séances faites</div><div class="tile"><span class="num">${ton>=10000?fmtNum(ton/1000)+" t":fmtNum(ton)+" kg"}</span>soulevés au total</div><div class="tile"><span class="num">${sum(s=>(s.abc||0)*(kbOf(s)===1?4:3))}</span>front squats d'ABC</div><div class="tile"><span class="num">${lt?mmss(lt.abcSec/lt.abc):"–"}</span>par tour, dernier ABC chronométré</div></div>
  <div class="btns"><button class="btn" data-act="wk-open">Bilan de la semaine</button></div>
  ${armorHtml()}
+ ${wkTrends()}
  <section class="block"><h2>ABC, tours par séance</h2><div class="panel">${barChart("abc","tours")}</div></section>
  <section class="block"><h2>Press, reps par séance</h2><div class="panel">${barChart("press","reps")}</div></section>`;
  const weeks=[];for(let w=1;w<=8;w++){const s=all.filter(x=>x.cycle===P.cycle&&x.week===w);if(s.length){const d=s.filter(x=>x.difficulty);weeks.push([w,s.length,s.reduce((a,x)=>a+(x.abc||0),0),s.reduce((a,x)=>a+(x.press||0),0),fmtNum(s.reduce((a,x)=>a+tonnage(x),0)),d.length?fmtNum(d.reduce((a,x)=>a+x.difficulty,0)/d.length):"–"])}}
@@ -1890,6 +1923,7 @@ const opts=(list,cur)=>list.map(([v,l])=>`<option value="${v}" ${String(v)===Str
 function viewMore(){
  const loads=LOADS.map(k=>[k,kbTxt(k,P.kbCount)]),one=P.kbCount===1;
  return `<header class="top"><h1>Réglages</h1></header>
+ <details class="setgrp" id="g-prog" ${SETOPEN["prog"]?"open":""}><summary><b>Programme</b><span>Kettlebells, jours, charges, compléments</span></summary><div class="setin stack">
  <div class="panel stack"><h3>Mon programme</h3>
  <label class="field">Nombre de kettlebells<select data-set="kbCount" id="s-kb">${opts([[2,"2 kettlebells"],[1,"1 kettlebell"]],P.kbCount)}</select></label>
  ${one?'<p class="small muted">L\'ABC et le press à une KB viennent du livre. Garder les volumes des 8 semaines est une adaptation, hors livre : un tour est plus long et compte 4 squats au lieu de 3. Réduis l\'objectif si c\'est trop.</p>':""}
@@ -1900,6 +1934,10 @@ function viewMore(){
  <label class="field">Mes séries de press (remplace l'échelle)<input data-set="pressSets" id="s-sets" inputmode="text" placeholder="vide : échelle ci-dessus" value="${esc((P.pressSets||[]).join("-"))}"></label>
  <p class="small muted">Écris 5 pour des séries de 5, ou 3-5-8 pour une suite répétée jusqu'à l'objectif. Tu peux aussi les changer pendant la séance.</p>
  <fieldset><legend>Jours de renfo (mardi et jeudi dans le programme)</legend><div class="seg">${FDAYS.map(([d,l])=>`<button type="button" aria-pressed="${(P.forceDays||[]).includes(d)}" data-act="x-fday" data-v="${d}">${l}</button>`).join("")}</div><p class="small muted">Une carte du programme « Force aux kettlebells » apparaît ces jours-là sur l'accueil, sauf si une séance d'ABF est prévue. Aucun jour choisi : pas de carte.</p></fieldset>
+ ${extraSettings()}
+ ${quoteSettings()}
+ </div></details>
+ <details class="setgrp" id="g-tim" ${SETOPEN["tim"]?"open":""}><summary><b>Minuteurs et sons</b><span>Repos, signaux, échauffement</span></summary><div class="setin stack">
  <div class="panel stack" style="margin-top:14px"><h3>Minuteurs</h3>
  <label class="field">Enchaînement automatique<select data-set="auto" id="s-auto">${opts([["true","Oui, sans toucher l'écran"],["false","Non, je valide chaque série"]],P.auto)}</select></label>
  <div class="grid2"><label class="field">Secondes par rep de press<input data-set="repSec" id="s-rep" inputmode="numeric" value="${P.repSec}"></label><label class="field">Mise en place par série (s)<input data-set="setupSec" id="s-setup" inputmode="numeric" value="${P.setupSec}"></label><label class="field">Pause entre les deux exercices (s)<input data-set="blockRest" id="s-block" inputmode="numeric" value="${P.blockRest}"></label></div>
@@ -1913,18 +1951,22 @@ function viewMore(){
  <label class="field">Coach de mouvement (caméra)<select data-set="coach" id="s-coach">${opts([["true","Activé : conseils à l'écran et à la voix"],["false","Coupé"]],P.coach!==false)}</select></label>
  <label class="field">Type de son<select data-set="soundKind" id="s-snd">${opts([["classic","Classique, bips nets"],["soft","Doux, son arrondi"],["bell","Cloche, très doux"]],P.soundKind||"classic")}</select></label></div>
  <button class="btn" data-act="x-snd">Écouter le son</button>
- ${extraSettings()}
- ${quoteSettings()}
+
  <section class="block"><h2>Échauffement</h2><div class="panel stack">
  <label class="field">Taille des boutons<select data-set="bigTouch" id="s-big">${opts([["false","Normale"],["true","Grosses touches (salle de sport)"]],P.bigTouch===true)}</select></label>
  <label class="field">Avant chaque séance<select data-set="warmup" id="s-warm">${opts([["true","Proposer l'échauffement guidé"],["false","Aller directement à la séance"]],P.warmup!==false)}</select></label></div></section>
+
+ </div></details>
+ <details class="setgrp" id="g-dat" ${SETOPEN["dat"]?"open":""}><summary><b>Données et rappels</b><span>Objectifs, agenda, sauvegarde</span></summary><div class="setin stack">
  ${wkSettings()}
  <section class="block"><h2>Mes données</h2><div class="panel stack"><p class="small" id="sync">${syncText()}</p>${wkDataInfo()}
  <div class="btns"><button class="btn" data-act="export-sessions">Exporter les séances (CSV)</button><button class="btn" data-act="export-measures">Exporter les mesures (CSV)</button><button class="btn" data-act="export-lib">Exporter les autres entraînements (CSV)</button><button class="btn" data-act="export-wod">Exporter le cardio (CSV)</button>${camAvail()?'<button class="btn" data-act="camt-open">Coach technique (caméra)</button>':""}<button class="btn" data-act="export-json">Sauvegarde complète</button><button class="btn" data-act="import-open">Restaurer une sauvegarde</button></div>
- <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
+ <p class="small"><strong>Utiliser deux appareils (téléphone et Mac) :</strong> exporte la sauvegarde sur l'un, puis fusionne-la sur l'autre. Rien n'est effacé.</p><label class="field">Fusionner une sauvegarde (recommandé)<input type="file" id="import-merge" accept=".json,application/json"></label>
+ <label class="field">Restaurer une sauvegarde (remplace tout)<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 86</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 87</p></div></section>
+ </div></details>`;
 }
 
 function viewGuide(){
@@ -3352,6 +3394,9 @@ const PADEL=[
  ["Poignets","Poignets : doigts en bas, doigts en haut",20,"Bras tendus devant toi. Plie les poignets pour pointer les doigts vers le sol, puis vers le plafond. Une seconde par sens, sans forcer."],
  ["Poignets","Paumes vers le haut, vers le bas",15,"Coudes collés au corps, avant-bras devant toi. Tourne les paumes vers le plafond, puis vers le sol. Les coudes ne bougent pas."],
 ];
+const padelDay=(d=today())=>(Array.isArray(P.padelLog)?P.padelLog:[]).some(x=>isNum(x)&&iso(new Date(x))===d);
+const padelAdd=()=>{if(padelDay())return false;P.padelLog=[...(Array.isArray(P.padelLog)?P.padelLog:[]).filter(isNum),Date.now()].slice(-400);saveProfile();return true};
+const padelUndo=()=>{const t=today();P.padelLog=(Array.isArray(P.padelLog)?P.padelLog:[]).filter(x=>isNum(x)&&iso(new Date(x))!==t);saveProfile()};
 // Chaque échauffement padel terminé (ou terminé à la main) compte une partie. Un seul compte par tranche de 3 h.
 const padelMark=()=>{const t=Date.now(),a=(Array.isArray(P.padelLog)?P.padelLog:[]).filter(isNum);if(a.length&&t-a[a.length-1]<108e5)return false;P.padelLog=[...a,t].slice(-400);saveProfile();return true};
 const padelNames=()=>PADEL.map(x=>x[1]);
@@ -4325,7 +4370,7 @@ Pigeon Surélevé|Dos long, bascule depuis les hanches sur un support stable.|Ut
 Rouleau Dorsal|Soutiens la tête, fesses au sol, avance par petits paliers.|Rouler sur les lombaires ou la nuque.`.split("\n").map(s=>{const [n,ok,no]=s.split("|");return [n,{ok,no}]}));
 
 /* ---------- Bilan du dimanche, rappels, sauvegarde hebdo, hors-ligne ---------- */
-const WK=()=>({on:false,time:"18:30",notif:false,padel:true,seen:"",lastBackup:"",sentOn:"",...(store.get("abf-wk")||{})});
+const WK=()=>({goalMob:3,on:false,time:"18:30",notif:false,padel:true,seen:"",lastBackup:"",sentOn:"",...(store.get("abf-wk")||{})});
 const wkSave=o=>store.set("abf-wk",{...WK(),...o});
 let WKOFF=0;
 const wkM0=()=>addDays(monday(today()),WKOFF*7);
@@ -4343,7 +4388,7 @@ function wkStats(m0=monday(today())){
  const plan=P.off?.abf?0:calItems(730).items.filter(i=>i.kind==="abf"&&i.date>=m0&&i.date<=e).length;
  const vac=[0,1,2,3,4,5,6].map(i=>inVac(addDays(m0,i)));
  const pl=new Set(calItems(730).items.filter(i=>!i.done&&(i.kind==="abf"||i.kind==="force")).map(i=>i.date)),planned=[0,1,2,3,4,5,6].map(i=>pl.has(addDays(m0,i)));
- return {m0,e,abf,plan,force,padel,other,mob,sleep,w,dw,days,vac,planned,end:today()>=e,future:m0>today()};
+ return {m0,e,abf,plan,force,padel,other,mob,sleep,w,dw,days,vac,planned,goalMob:WK().goalMob,end:today()>=e,future:m0>today()};
 }
 function wkAdvice(s){
  const miss=s.plan-s.abf;
@@ -4352,6 +4397,10 @@ function wkAdvice(s){
  if(s.padel&&s.mob<2)return "Padel cette semaine : ajoute 5 à 10 min de mobilité hanches et épaules.";
  if(s.sleep!=null&&s.sleep<390)return `Sommeil court (${hSleep(s.sleep)} en moyenne) : garde les charges et vise 7 h.`;
  if(miss>0&&s.plan)return s.end?`Il manque ${miss} séance${miss>1?"s":""} ABF : place-${miss>1?"les":"la"} en début de semaine prochaine.`:`Il reste ${miss} séance${miss>1?"s":""} ABF à faire cette semaine.`;
+ const psl=padelSleep();
+ if(psl&&s.padel)return psl;
+ if(s.goalMob&&s.end&&s.mob<s.goalMob)return `Objectif mobilité manqué (${s.mob}/${s.goalMob}) : place-en une dès lundi.`;
+ if(s.goalMob&&!s.end&&s.mob<s.goalMob&&(parseDay(today())-parseDay(s.m0))/864e5>=4)return `Mobilité : ${s.mob}/${s.goalMob} cette semaine. Une routine de 15 minutes suffit pour rattraper.`;
  if(s.mob===0)return "Aucune mobilité cette semaine : 15 minutes après la prochaine séance suffisent.";
  return "Semaine solide. Garde le même rythme.";
 }
@@ -4362,6 +4411,37 @@ function wkQuick(){
  return `<form id="dailyform" data-wk="1" class="wkq"><b>Aujourd'hui</b><div class="wkqg"><label>Poids (kg)<input id="d-w" inputmode="decimal" autocomplete="off" placeholder="${last?esc(String(last.weight).replace(".",",")):"78,5"}" value="${m?esc(String(m.weight).replace(".",",")):""}"></label>
  <label>Sommeil (h)<input id="d-h" inputmode="numeric" autocomplete="off" placeholder="7" value="${has?Math.floor(z/60):""}"></label><label>min<input id="d-m" inputmode="numeric" autocomplete="off" placeholder="30" value="${has?z%60:""}"></label></div><button class="btn primary">Enregistrer</button></form>`;
 }
+// padel et sommeil : nuits qui suivent une partie, comparées aux autres nuits (corrélation, pas cause)
+function padelSleep(){
+ const set=new Set((Array.isArray(P.padelLog)?P.padelLog:[]).filter(isNum).map(x=>iso(new Date(x)))),hd=healthDays(),after=[],other=[];
+ for(const k of Object.keys(hd)){const z=hd[k].z;if(!isNum(z)||z<=0)continue;(set.has(addDays(k,-1))?after:other).push(z)}
+ if(after.length<3||other.length<5)return null;
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,diff=Math.round(avg(after)-avg(other));
+ if(Math.abs(diff)<15)return null;
+ return `Les nuits après un padel, tu dors ${Math.abs(diff)} min de ${diff<0?"moins":"plus"} que les autres (${after.length} nuits comparées). C'est une corrélation, pas une cause.`;
+}
+// 8 dernières semaines : séances, mobilité, padel, sommeil, poids
+function wkTrendData(){
+ const dn=done(),lib=libSessions(),md=docs.mob?.days||{},hd=healthDays(),pl=(Array.isArray(P.padelLog)?P.padelLog:[]).filter(isNum).map(x=>iso(new Date(x))),ms=measuresSorted().filter(m=>isNum(m.weight)),out=[];
+ for(let i=7;i>=0;i--){
+  const m0=addDays(monday(today()),-7*i),e=addDays(m0,6),inW=d=>typeof d==="string"&&d>=m0&&d<=e;
+  const abf=dn.filter(s=>inW(s.date)).length,force=lib.filter(s=>s.prog==="force"&&inW(s.date)).length,
+   mob=Object.keys(md).filter(k=>inW(k)&&(md[k]?.s||0)>=60).length,padel=pl.filter(inW).length,
+   sl=Object.keys(hd).filter(k=>inW(k)&&isNum(hd[k].z)&&hd[k].z>0).map(k=>hd[k].z),w=ms.filter(m=>inW(m.date)).pop()?.weight??null;
+  out.push({m0,ses:abf+force,mob,padel,sleep:sl.length?sl.reduce((a,b)=>a+b,0)/sl.length/60:null,w});
+ }
+ return out;
+}
+function wkTrends(){
+ const d=wkTrendData(),bars=(title,key,fmt=v=>v)=>{const max=Math.max(1,...d.map(x=>x[key]||0));
+  return `<div class="tr"><h3>${title}</h3><div class="trb">${d.map((x,i)=>{const v=x[key];return `<div><b>${v?fmt(v):""}</b><i class="${i===7?"now":""}" style="height:${v?Math.max(4,Math.round(v/max*100)):0}%"></i></div>`}).join("")}</div><div class="trl">${d.map(x=>`<span>${parseDay(x.m0).getDate()}</span>`).join("")}</div></div>`};
+ const ws=d.filter(x=>x.w!=null);let wl="";
+ if(ws.length>1){const lo=Math.min(...ws.map(x=>x.w))-.5,hi=Math.max(...ws.map(x=>x.w))+.5,pts=d.map((x,i)=>x.w==null?null:[8+i*(284/7),8+(54)*(1-(x.w-lo)/(hi-lo))]).filter(Boolean);
+  wl=`<div class="tr"><h3>Poids (kg)</h3><svg viewBox="0 0 300 70" class="trw" role="img" aria-label="Poids sur 8 semaines"><polyline points="${pts.map(p=>p.map(n=>Math.round(n)).join(",")).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${Math.round(p[0])}" cy="${Math.round(p[1])}" r="3.5" fill="var(--kb)"/>`).join("")}</svg><div class="trw2"><span>${fmtNum(ws[0].w)}</span><span>${fmtNum(ws[ws.length-1].w)}</span></div></div>`}
+ const ps=padelSleep();
+ return `<section class="block"><h2>8 dernières semaines</h2><div class="panel stack">${bars("Séances ABF et renfo","ses")}${bars("Étirements et mobilité","mob")}${bars("Parties de padel","padel")}${bars("Sommeil moyen (h)","sleep",v=>v.toFixed(1).replace(".",","))}${wl}${ps?`<p class="small"><strong>Padel et sommeil.</strong> ${esc(ps)}</p>`:""}<p class="small muted">Chaque barre est une semaine, repérée par le jour du lundi. La dernière est la semaine en cours.</p></div></section>`;
+}
+const wkBar=(l,n,g)=>g?`<div class="wkg"><div><span>${l}</span><b>${n}/${g}${n>=g?" ✓":""}</b></div><div class="wkbar"><i style="width:${Math.min(100,Math.round(n/g*100))}%"></i></div></div>`:"";
 function wkHtml(){
  const s=wkStats(wkM0()),cur=WKOFF===0,L=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],pct=s.plan?Math.min(100,Math.round(s.abf/s.plan*100)):0;
  const tile=(n,l)=>`<div class="wkt"><b>${n}</b><span>${l}</span></div>`;
@@ -4370,6 +4450,7 @@ function wkHtml(){
  <div class="wkdots">${s.days.map((on,i)=>{const d=addDays(s.m0,i);return `<span class="${on?"on":""} ${d===today()?"now":""} ${s.vac[i]?"vac":""} ${s.planned[i]&&!on?"pl":""}" aria-label="${esc(fmtDay(d,true))}${on?", séance faite":""}${d===today()?", aujourd'hui":""}"><i>${L[i]}</i><em>${parseDay(d).getDate()}</em></span>`}).join("")}</div>
  <div class="wkleg"><span class="lg now"></span>aujourd'hui<span class="lg on"></span>séance faite${s.vac.some(Boolean)?'<span class="lg vac"></span>vacances':""}</div>
  <div class="wkhero"><div class="wkbig"><b>${s.abf}</b><span>${s.plan?`sur ${s.plan} séances ABF`:"séance"+(s.abf>1?"s":"")+" ABF"}</span></div><div class="wkbar"><i style="width:${pct}%"></i></div></div>
+ <div class="wkgoals">${wkBar("Séances ABF",s.abf,s.plan)}${wkBar("Étirements et mobilité",s.mob,s.goalMob)}</div>
  <div class="wkgrid">${tile(s.force,"renfo")}${tile(s.mob,"mobilité")}${tile(s.padel,"padel")}${s.other?tile(s.other,"autres"):""}</div>
  ${cur?wkQuick():""}
  <div class="wkrow"><div><span>Sommeil moyen</span><b>${s.sleep!=null?hSleep(s.sleep):"–"}</b></div><div><span>Poids</span><b>${s.w!=null?String(s.w).replace(".",",")+" kg":"–"}${s.dw?` <em class="${s.dw<0?"dn":"up"}">${s.dw>0?"+":"−"}${String(Math.abs(s.dw)).replace(".",",")}</em>`:""}</b></div></div>
@@ -4443,7 +4524,8 @@ async function wkOffline(){
  el.textContent=ok&&sw?"Prêt : l'app marche sans réseau.":ok?"Presque prêt : recharge l'app une fois.":"Pas encore prêt : ouvre l'app une fois avec du réseau.";
  el.className=ok&&sw?"ok":"";
 }
-const wkSettings=()=>{const c=WK();return `<section class="block"><h2>Rappels</h2><div class="panel stack">
+const wkSettings=()=>{const c=WK();return `<section class="block"><h2>Rappels et objectifs</h2><div class="panel stack">
+ <label class="field">Objectif étirements et mobilité (par semaine)<select id="wk-goal">${opts([0,1,2,3,4,5,6,7].map(n=>[n,n?n+" fois":"Aucun"]),c.goalMob)}</select></label>
  <label class="field">Rappel de séance<select id="wk-on">${opts([[false,"Désactivé"],[true,"Activé"]],c.on)}</select></label>
  <label class="field">Heure du rappel<input type="time" id="wk-time" value="${esc(c.time)}"></label>
  <label class="field">Étirements après le padel<select id="wk-padel">${opts([[true,"Me le rappeler"],[false,"Non"]],c.padel)}</select></label>
@@ -4454,6 +4536,7 @@ document.addEventListener("change",e=>{
  const t=e.target;if(!t||!/^wk-/.test(t.id||""))return;
  if(t.id==="wk-on")wkSave({on:t.value==="true"});
  if(t.id==="wk-time")wkSave({time:t.value||"18:30"});
+ if(t.id==="wk-goal")wkSave({goalMob:+t.value||0});
  if(t.id==="wk-padel")wkSave({padel:t.value==="true"});
  toast("Enregistré");
 });
@@ -5650,6 +5733,31 @@ function cleanBackup(raw){
  }
  return Object.keys(out).length?out:null;
 }
+function mergeBackup(n,raw){
+ const U=id=>raw.docs?.[id]?.updatedAt||0;let added=0,upd=0;
+ for(const[id,d]of Object.entries(n)){
+  const loc=docs[id];
+  if(!loc||loc.deleted){put(id,d);added++;continue}
+  const newer=U(id)>(loc.updatedAt||0);
+  if(id==="profile"){
+   const base=newer?{...loc,...d}:{...d,...loc},seen=new Set(),ms=[];
+   for(const m of [...(loc.measures||[]),...(d.measures||[])]){const k=m.date;if(seen.has(k))continue;seen.add(k);ms.push(m)}
+   const ids=new Set(),vc=[];for(const v of [...(loc.vacs||[]),...(d.vacs||[])]){if(ids.has(v.id))continue;ids.add(v.id);vc.push(v)}
+   const pl=[...new Set([...(loc.padelLog||[]),...(d.padelLog||[])].filter(isNum))].sort((a,b)=>a-b).slice(-400);
+   put(id,{...base,measures:ms,vacs:vc,padelLog:pl});upd++;continue}
+  if(HKEY.test(id)){
+   const days={};for(const k of new Set([...Object.keys(loc.days||{}),...Object.keys(d.days||{})])){const a=loc.days?.[k]||{},b=d.days?.[k]||{},o={};
+    for(const f of ["s","z"])if(isNum(a[f])||isNum(b[f]))o[f]=Math.max(a[f]||0,b[f]||0);
+    if(a.sm||b.sm)o.sm=1;if(a.zm||b.zm)o.zm=1;days[k]=o}
+   put(id,{days});upd++;continue}
+  if(id==="mob"){
+   const base=newer?{...loc,...d}:{...d,...loc},days={...(d.days||{}),...(loc.days||{})};
+   for(const k of Object.keys(d.days||{}))if(loc.days?.[k]&&(d.days[k].s||0)>(loc.days[k].s||0))days[k]=d.days[k];
+   put(id,{...base,days,tests:{...(newer?loc.tests:d.tests),...(newer?d.tests:loc.tests)}});upd++;continue}
+  if(newer){put(id,d);upd++}
+ }
+ forceRender();toast(`Fusion terminée : ${added} ajouté${added>1?"s":""}, ${upd} mis à jour`);
+}
 function replaceAll(next){
  for(const id of Object.keys(docs))if(!next[id]&&id!=="profile")put(id,{deleted:true});
  for(const[id,d]of Object.entries(next))put(id,d);
@@ -5706,6 +5814,8 @@ document.addEventListener("click",e=>{
  if(act==="import-open")return sheet(`<h2>Restaurer une sauvegarde</h2><p class="small">Choisis le fichier abf-sauvegarde.json, ou colle son contenu. Tes données actuelles seront remplacées.</p><label class="field">Fichier<input type="file" id="imp-file" accept=".json,application/json,text/plain"></label><textarea id="imp-text" placeholder="Contenu de la sauvegarde" style="min-height:120px"></textarea><button class="btn primary big" data-act="import-do">Restaurer</button>`);
  if(act==="import-do"){try{const o=JSON.parse($("#imp-text").value||"");if(o.app!=="abf"||!o.docs||typeof o.docs!=="object")throw 0;const n=Date.now();Object.keys(o.docs).forEach(k=>{if(o.docs[k]&&typeof o.docs[k]==="object")o.docs[k].updatedAt=n});docs=o.docs;hydrate();cache();Object.keys(docs).forEach(id=>{try{push(id)}catch{}});closeSheet();forceRender();toast("Sauvegarde restaurée")}catch{toast("Fichier non reconnu")}return}
  if(act==="export-json"){wkSave({lastBackup:today()});return offer("abf-sauvegarde.json",JSON.stringify({app:"abf",exported:today(),docs},null,1))}
+ if(act==="pad-played"){padelAdd();forceRender();return toast("Partie de padel notée")}
+ if(act==="pad-undo"){padelUndo();forceRender();return toast("Padel retiré")}
  if(act==="wk-open")return wkShow();
  if(act==="wk-nav")return wkNav(+el.dataset.d);
  if(act==="mob-go"){closeSheet();location.hash="mobilite";render();return MOB.go(el.dataset.k)}
@@ -5723,6 +5833,9 @@ document.addEventListener("change",e=>{
  if(t.dataset.xset){const k=t.dataset.xset;let v=t.value;if(k==="kg"||k==="pace"){v=toNum(v);if(v==null)return toast("Saisis un nombre.")}libSet(t.dataset.id,k,v);const y=window.scrollY;forceRender();window.scrollTo(0,y);return}
  if(form&&t.dataset.f){form.v[t.dataset.f]=t.value;return}
  if(t.id==="h-import")return healthImport(t);
+ if(t.id==="import-merge"&&t.files[0]){const f=t.files[0];f.text().then(txt=>{let raw=null,n=null;try{raw=JSON.parse(txt);n=cleanBackup(raw)}catch{}
+   if(!n)return toast("Ce fichier n'est pas une sauvegarde de l'application.");
+   ask("Fusionner la sauvegarde ?","Rien n'est effacé : les données des deux appareils sont combinées. Une séance présente des deux côtés garde sa version la plus récente.","Fusionner",()=>mergeBackup(n,raw))});t.value="";return}
  if(t.id==="import"&&t.files[0]){const f=t.files[0];f.text().then(txt=>{let n=null;try{n=cleanBackup(JSON.parse(txt))}catch{}
    if(!n)return toast("Ce fichier n'est pas une sauvegarde de l'application.");
    ask("Restaurer la sauvegarde ?","Elle remplacera toutes tes données actuelles.","Restaurer",()=>{replaceAll({profile:defaultProfile(),...n});toast("Sauvegarde restaurée")})});t.value="";return}
@@ -5938,6 +6051,8 @@ setTimeout(camReturn,800);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)keep();else settle()});
  upd();
 })();
+
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details.setgrp"))SETOPEN[d.id.slice(2)]=d.open},true);
 
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body>
