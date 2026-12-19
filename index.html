@@ -1924,7 +1924,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 85</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 86</p></div></section>`;
 }
 
 function viewGuide(){
@@ -4153,12 +4153,14 @@ function buildActive({slots,weak=[],seconds,equip,find,rot=0}){
 }
 // Routine après la séance : les zones que les mouvements font travailler, dans l'ordre d'importance.
 const AFTER={
+ padel:["ha","mo","ep:pectoraux","po","do","ha","ep:dorsaux","qu","is","nu"],
+ mix:["ha","ep:pectoraux","mo","po","is","do","ha","ep:dorsaux","qu","ep:triceps"],
  abc:["ha","ha","is","mo","ep:dorsaux","po","qu","do","ha"],
  press:["ep:pectoraux","ep:dorsaux","ep:triceps","do","po","nu","ep:arriere","ha","is"],
  both:["ha","ep:pectoraux","is","ep:dorsaux","mo","po","ha","do","ep:triceps","qu","nu"],
  rest:["ha","is","ep","do","mo","qu","ha","po","nu"]
 };
-const CTX_NAME={abc:"Après l'ABC",press:"Après le press",both:"Après press et ABC",rest:"Jour sans séance"};
+const CTX_NAME={padel:"Après le padel",mix:"Après padel et séance",abc:"Après l'ABC",press:"Après le press",both:"Après press et ABC",rest:"Jour sans séance"};
 const ZONES_NAME={ha:"hanches",ep:"épaules",do:"dos",is:"ischios",qu:"quadriceps",nu:"nuque",mo:"mollets et chevilles",po:"poignets"};
 // Échauffement : mouvements ajoutés pour les zones faibles au test (utiles à la séance), en plus de la base.
 const EXTRA={
@@ -4174,12 +4176,14 @@ const holdOf=(p,zone)=>zone==="nu"||zone==="po"?(p.b?60:45):(p.b?90:60);
 /* Construit une routine d'étirements tenus. slots = zones dans l'ordre ("ep:dorsaux" impose la famille).
    Chaque position n'apparaît qu'une fois : le temps restant allonge la tenue (zones faibles d'abord)
    ou ajoute un autre geste. */
-function buildRoutine({slots,weak=[],seconds,equip,find,rot=0}){
+function buildRoutine({slots,weak=[],seconds,equip,find,rot=0,calm=false}){
  const picks=[],families=new Set(),names=new Set(),room=()=>seconds-picks.reduce((a,x)=>a+x.d,0);
  const add=(slot,why)=>{const[zone,fam]=slot.split(":");
   // le choix tourne avec la date (rot) : même zone, autre mouvement d'un jour à l'autre
-  const cs=(STATIC[zone]||[]).filter(([n,f,tool])=>!names.has(n)&&!families.has(f)&&(!fam||f===fam)&&allowed(tool,equip)),
-   c=cs.length?cs[(rot+zone.charCodeAt(0)+picks.length)%cs.length]:null;
+  let cs=(STATIC[zone]||[]).filter(([n,f,tool])=>!names.has(n)&&!families.has(f)&&(!fam||f===fam)&&allowed(tool,equip));
+  // le soir : positions assises ou allongées d'abord, plus douces
+  if(calm){const soft=cs.filter(x=>find(x[0]).v>=2);if(soft.length)cs=soft}
+  const c=cs.length?cs[(rot+zone.charCodeAt(0)+picks.length)%cs.length]:null;
   if(!c)return false;const p=find(c[0]);let d=holdOf(p,zone);
   if(d>room()){d=p.b?60:30;if(d>room()+15)return false}
   picks.push({n:c[0],d,zone,why:why||ZONES_NAME[zone],prio:weak.includes(zone)});names.add(c[0]);families.add(c[1]);return true};
@@ -4404,7 +4408,7 @@ function padelNote(){
   if(!WK().padel)return "";const t=today();
   if(!libSessions().some(s=>s.date===t&&/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||"")))&&!(Array.isArray(P.padelLog)?P.padelLog:[]).some(x=>isNum(x)&&iso(new Date(x))===t))return "";
   if((docs.mob?.days?.[t]?.s||0)>=60)return "";
-  return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">15 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob">Étirements après le padel</button></div></div>`;
+  return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">15 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob-go" data-k="s">Étirements après le padel</button></div></div>`;
  }catch{return ""}
 }
 // Séances à venir, une entrée par bloc : ABC et Press en bleu, Renfo A et B en orange.
@@ -4921,7 +4925,9 @@ function lines(r){
 // durée du remplaçant : même temps par côté que la position remplacée, dans les limites habituelles
 const durFor=(old,d,name)=>{const p=find(name),side=d/(find(old).b?2:1);return Math.max(30,Math.min(maxHold(p,p.z[0]),Math.round(side*(p.b?2:1)/15)*15))};
 const steps=r=>lines(r).filter(x=>!x[4]);
-const make=(slots,seconds,weak=[],rot=0)=>buildRoutine({slots,weak,seconds,equip:S.equip,find,rot});
+const make=(slots,seconds,weak=[],rot=0,calm=false)=>buildRoutine({slots,weak,seconds,equip:S.equip,find,rot,calm});
+const padelToday=()=>{const t=today();return (Array.isArray(P.padelLog)?P.padelLog:[]).some(x=>isNum(x)&&iso(new Date(x))===t)||libSessions().some(s=>s.date===t&&/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||"")))};
+const isEvening=()=>new Date().getHours()>=19;
 // numéro du jour : la routine du jour change chaque jour
 const dayRot=()=>Math.round(parseDay(today()).getTime()/864e5);
 const TZ="Étirements par zone",TD="Corps entier, par durée";
@@ -4993,12 +4999,12 @@ let moment=null,lift=null;
 // choix du moment : d'après le carnet, modifiable
 function choice(){
   const t=trainingToday(),n=nextSlot(),b=n?blocksOf(n.order):["abc"];
-  const mo=moment||(t.when==="after"?"after":"rest"),lf=lift||(t.ctx!=="rest"?t.ctx:b.length>1?"both":b[0]);
-  return {t,mo,lf,ctx:mo==="rest"?"rest":lf};
+  const pad=padelToday(),mo=moment||(t.when==="after"||pad?"after":"rest"),lf=lift||(t.ctx!=="rest"?t.ctx:pad?"padel":b.length>1?"both":b[0]);
+  return {t,mo,lf,pad,ctx:mo==="rest"?"rest":(pad&&!lift&&t.when==="after"?"mix":lf)};
 }
 function protocol(){
-  const {ctx}=choice(),weak=weakZones(lastScores()),rot=dayRot(),th=ctx==="rest"?STHEMES[rot%STHEMES.length]:null;
-  return {id:["p",ctx,protoMin(),kitKey(),weak.join(""),"r"+rot%997].join("-"),base:"p-"+ctx,g:"",t:CTX_NAME[ctx]+(th?" : "+th[0]:""),auto:true,p:make(th?th[1]:AFTER[ctx],protoMin()*60,weak,rot)};
+  const {ctx}=choice(),weak=weakZones(lastScores()),rot=dayRot(),th=ctx==="rest"?STHEMES[rot%STHEMES.length]:null,calm=isEvening();
+  return {id:["p",ctx,protoMin(),kitKey(),weak.join(""),calm?"s":"j","r"+rot%997].join("-"),base:"p-"+ctx,g:"",t:CTX_NAME[ctx]+(th?" : "+th[0]:"")+(calm?" (en douceur, ce soir)":""),auto:true,p:make(th?th[1]:AFTER[ctx],protoMin()*60,weak,rot,calm)};
 }
 // Mobilité du jour : mouvements actifs, un thème différent chaque jour
 function protocolA(){
@@ -5011,12 +5017,12 @@ function chips(list,current,pickIt){
   return c;
 }
 function stretchCard(){
-  const {t,mo,lf}=choice(),weak=weakZones(lastScores()),card=el("div","hero"),r=protocol();
-  const why=t.when==="before"?"Ta séance reste à faire : avant la charge, place aux mouvements actifs.":t.when==="after"?"D’après ton carnet, ta séance du jour est faite.":"D’après ton carnet, pas de séance aujourd’hui.";
+  const {t,mo,lf,pad}=choice(),weak=weakZones(lastScores()),card=el("div","hero"),r=protocol();
+  const why=pad&&t.when!=="before"?"Tu as joué au padel aujourd’hui : routine ciblée sur ce que le jeu sollicite.":t.when==="before"?"Ta séance reste à faire : avant la charge, place aux mouvements actifs.":t.when==="after"?"D’après ton carnet, ta séance du jour est faite.":"D’après ton carnet, pas de séance aujourd’hui.";
   card.append(el("b","","Étirements du jour"),el("span","small","Étirements passifs : tu tiens une position et le muscle se relâche, pour gagner en souplesse. "+why));
   if(t.when==="before")card.append(btn("Voir l’échauffement",()=>show("active")));
   card.append(chips([["after","Après la séance"],["rest","Repos"]],mo,v=>moment=v));
-  if(mo!=="rest")card.append(chips([["abc","ABC"],["press","Press"],["both","Les deux"]],lf,v=>lift=v));
+  if(mo!=="rest")card.append(chips([["abc","ABC"],["press","Press"],["both","Les deux"],["padel","Padel"]],lf,v=>lift=v));
   card.append(chips(DURATIONS.map(m=>[m,m+" min"]),protoMin(),m=>S.protoDur=m*60),
     el("p","",`${steps(r).length} positions tenues. ${weak.length?"Priorités : "+weak.map(z=>ZONES_NAME[z]).join(", ")+".":lastScores()?"Aucune zone faible au test.":"Pas encore de test : routine équilibrée."}`),
     btn("Voir ma routine",()=>{cur=r.id;show("detail")},"primary"));
@@ -5027,7 +5033,7 @@ function stretchCard(){
   return card;
 }
 function warmCard(){
-  const {t,lf}=choice(),card=el("div","hero");
+  const {t,lf:l0}=choice(),lf=l0==="padel"?"both":l0,card=el("div","hero");
   card.append(el("b","","Avant la séance"),el("span","small",t.when==="before"?"D’après ton carnet, ta séance est à faire.":"Ton échauffement guidé, à lancer juste avant de soulever."),
     chips([["abc","ABC"],["press","Press"],["both","Les deux"]],lf,v=>lift=v));
   const extra=wuSteps(lf).filter(s=>s.added&&!/droit$/.test(s.name)).map(s=>s.name.replace(/, côté gauche$/,""));
