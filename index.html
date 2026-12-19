@@ -892,6 +892,16 @@ html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.b
 #offl.ok{color:var(--good)}
 @media (prefers-reduced-motion:reduce){.wkbar i,.hdet summary::after{transition:none}}
 
+/* v73 : raccourcis d'accueil */
+.qk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qk button{border:0;border-radius:16px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:14px 16px;min-height:72px;justify-content:center}
+.qk b{font-size:17px;font-weight:800}.qk i{font-style:normal;font-size:12.5px;opacity:.75}
+.qk-main{grid-column:1/-1;background:var(--iron);color:var(--on-iron);min-height:84px!important}
+.qk-main b{font-size:22px;font-family:var(--display);letter-spacing:.01em}
+.qk-s{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.qk button:active{transform:scale(.985)}
+.hdet.opts .optrow{padding-top:6px}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1601,6 +1611,7 @@ function abfFlow(){
 }
 function abfProg(){const k=done().length+1;return `<div class="abfprog"><div class="small muted">${k<=24?`Séance ${k} sur 24`:"Cycle terminé"}, cycle ${P.cycle}</div>${plates()}</div>`}
 let HOFF=0,TLINKS="",HDATE=null;
+const quickBar=()=>`<div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>8 min · hanches, dos, épaules, poignets</i></button><button class="qk-s" data-act="mob-go"><b>Étirements</b><i>Routine du jour</i></button><button class="qk-s" data-act="wk-open"><b>Bilan</b><i>de la semaine</i></button></div>`;
 const weekDays=()=>{const t=today(),m0=monday(t),ds=new Set([...done().map(s=>s.date),...libSessions("force").map(s=>s.date),...calItems().items.filter(x=>x.done).map(x=>x.date)]),pl=new Set(calItems().items.filter(x=>!x.done).map(x=>x.date));return [0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return {d,on:ds.has(d),pl:!ds.has(d)&&d>=t&&pl.has(d),i}})};
 // Semaine en pastilles, toujours visible sous la carte : un clic ouvre la séance du jour.
 function dayDots(){
@@ -1661,7 +1672,7 @@ function dayNav(tb){
  }
  const prevOk=HOFF>-past.length,nextOk=HOFF<fut.length;
  return `<div class="dv"><button class="dvb" data-act="x-hnav" data-d="-1" aria-label="Séance précédente" ${prevOk?"":"disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3L7 12l9 9"/></svg></button><div class="dvc">${body}</div><button class="dvb" data-act="x-hnav" data-d="1" aria-label="Séance suivante" ${nextOk?"":"disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l9 9-9 9"/></svg></button></div>
- ${dayDots()}${(P.shifts||[]).length?`<p class="small center-text" style="margin:6px 0 0"><button class="btn link" data-act="x-unshift">Annuler le dernier décalage (${(P.shifts||[]).length})</button></p>`:""}<div class="dvcap small muted">${HOFF?`<span>${esc(cap)}</span> <button class="btn link" data-act="x-hnav" data-d="0">Revenir à aujourd'hui</button>`:(TLINKS?"":`‹ › ou glisser : séances passées et à venir`)}</div>${HOFF?"":TLINKS}`;
+ ${dayDots()}${(P.shifts||[]).length?`<p class="small center-text" style="margin:6px 0 0"><button class="btn link" data-act="x-unshift">Annuler le dernier décalage (${(P.shifts||[]).length})</button></p>`:""}<div class="dvcap small muted">${HOFF?`<span>${esc(cap)}</span> <button class="btn link" data-act="x-hnav" data-d="0">Revenir à aujourd'hui</button>`:(TLINKS?"":`‹ › ou glisser : séances passées et à venir`)}</div>${HOFF||!TLINKS?"":`<details class="hdet opts"><summary>Options de la séance</summary>${TLINKS}</details>`}`;
 }
 document.addEventListener("touchstart",e=>{const c=e.target.closest?.(".dvc");window.__sw=c?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 document.addEventListener("touchend",e=>{const s=window.__sw;window.__sw=null;if(!s)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)document.querySelector(`.dvb[data-d="${dx<0?1:-1}"]`)?.click()},{passive:true});
@@ -1681,7 +1692,7 @@ function restCard(all,n){
 }
 function viewToday(){
  const n=nextSlot(),run=store.get(RUNKEY),all=done();
- let h=`<header class="top hq"><div><h1>@@T@@</h1><div class="muted">@@S@@</div></div>@@Q@@</header><div class="stack">`;
+ let h=`<header class="top hq"><div><h1>@@T@@</h1><div class="muted">@@S@@</div></div>@@Q@@</header><div class="stack">${quickBar()}`;
  if(run){h+=`<div class="note"><strong>Séance en cours : semaine ${run.week}, jour ${run.day}</strong><div class="btns"><button class="btn primary" data-act="resume">Reprendre la séance</button><button class="btn" data-act="abandon">Abandonner</button></div></div>`}
  h+=vacNote()+extraCard()+padelNote();
  const hh=h;h="";TLINKS="";
@@ -1878,7 +1889,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 72</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 73</p></div></section>`;
 }
 
 function viewGuide(){
@@ -5316,6 +5327,7 @@ return {
   refresh,clean,
   sync(){try{S=clean(docs.mob);unreadable=false}catch(e){unreadable=true;console.error(e)}},
   open(){moment="after";show("home")},
+  go(){moment="after";show("home");startSession(protocol())},
   info:n=>find(n),
   map:bodyMap,zn:z=>Z[z],
   leave(){if(!$("player").hidden)closePlayer()}
@@ -5581,6 +5593,7 @@ document.addEventListener("click",e=>{
  if(act==="import-do"){try{const o=JSON.parse($("#imp-text").value||"");if(o.app!=="abf"||!o.docs||typeof o.docs!=="object")throw 0;const n=Date.now();Object.keys(o.docs).forEach(k=>{if(o.docs[k]&&typeof o.docs[k]==="object")o.docs[k].updatedAt=n});docs=o.docs;hydrate();cache();Object.keys(docs).forEach(id=>{try{push(id)}catch{}});closeSheet();forceRender();toast("Sauvegarde restaurée")}catch{toast("Fichier non reconnu")}return}
  if(act==="export-json"){wkSave({lastBackup:today()});return offer("abf-sauvegarde.json",JSON.stringify({app:"abf",exported:today(),docs},null,1))}
  if(act==="wk-open")return wkShow();
+ if(act==="mob-go"){closeSheet();location.hash="mobilite";render();return MOB.go()}
  if(act==="wk-share")return wkShare();
  if(act==="wk-ics")return wkIcs();
  if(act==="wk-gcal")return wkGcal();
