@@ -927,6 +927,13 @@ html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.b
 .wkdots span.pl:not(.on){box-shadow:inset 0 0 0 2px var(--line)}
 .wkdots span.now.pl:not(.on){box-shadow:inset 0 0 0 2.5px var(--kb)}
 
+.qk-w{grid-column:1/-1;min-height:60px!important}
+
+/* v82 : 4 tuiles égales */
+.qk .qk-main,.qk .qk-w,.qk .qk-s{grid-column:auto;min-height:84px!important}
+.qk .qk-main b{font-size:17px;font-family:inherit;letter-spacing:0}
+.qk{grid-auto-rows:1fr}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1485,6 +1492,8 @@ const FIG=(()=>{
   calf:()=>floor()+H(50,10)+L([[48,21],[48,50]])+L([[48,50],[49,68],[48,83],[58,91]])+L([[48,50],[45,68],[43,83],[52,91]],.45)+L([[48,27],[52,45],[50,54]],1,4.5)+A(76,70,76,40),
   hop:()=>floor()+H(50,14)+L([[38,27],[62,27]])+L([[50,27],[50,50]])+L([[50,50],[37,63],[42,80]])+L([[50,50],[63,63],[58,80]])+L([[38,27],[29,41],[37,49]],1,4.5)+L([[62,27],[71,41],[63,49]],1,4.5)+A(85,62,85,34)+A(15,34,15,62),
   wflex:()=>L([[10,56],[50,56]],1,13)+`<circle cx="57" cy="56" r="9" fill="currentColor"/>`+L([[60,52],[76,30]],1,10)+L([[60,60],[76,82]],.28,10)+A(84,30,84,82,100,56),
+  bandrot:()=>floor()+H(50,18)+L([[35,32],[65,32]])+L([[50,32],[50,59]])+L([[50,59],[40,91]])+L([[50,59],[60,91]])+L([[35,32],[34,52],[46,52]],.3,4.5)+L([[65,32],[66,52],[54,52]],.3,4.5)+L([[35,32],[34,52],[14,52]],1,4.5)+L([[65,32],[66,52],[86,52]],1,4.5)+`<path d="M14 52L86 52" stroke="var(--kb)" stroke-width="3" stroke-linecap="round"/>`+A(28,66,8,66)+A(72,66,92,66),
+  bandpull:()=>floor()+H(50,18)+L([[35,34],[65,34]])+L([[50,34],[50,60]])+L([[50,60],[40,91]])+L([[50,60],[60,91]])+L([[35,34],[8,34]],1,4.5)+L([[65,34],[92,34]],1,4.5)+`<path d="M8 40L92 40" stroke="var(--kb)" stroke-width="3" stroke-linecap="round"/>`+A(28,22,8,22)+A(72,22,92,22),
   wpalm:()=>L([[6,28],[48,28]],1,12)+`<rect x="50" y="19" width="28" height="18" rx="9" fill="currentColor"/><path d="M58 12L64 5L70 12Z" fill="var(--kb)"/>`+L([[6,72],[48,72]],.4,12)+`<rect x="50" y="63" width="28" height="18" rx="9" fill="currentColor" opacity=".4"/><path d="M58 88L64 95L70 88Z" fill="var(--kb)"/>`+A(90,28,90,72,102,50),
   wrot:()=>L([[8,50],[46,50]],1,13)+`<circle cx="57" cy="50" r="11" fill="currentColor"/>`+L([[59,43],[63,22]],1,6)+L([[65,46],[82,46]],1,5)+L([[66,54],[82,54]],1,5)+L([[59,57],[63,78]],.28,6)+A(76,24,76,78,104,51),
   split:()=>floor()+H(50,22)+L([[38,35],[62,35]])+L([[50,35],[50,56]])+L([[50,56],[30,65],[24,83]])+L([[50,56],[70,65],[76,83]])+L([[38,35],[30,49],[44,50]],1,4.5)+L([[62,35],[70,49],[56,50]],1,4.5)+A(22,48,4,48)+A(78,48,96,48)+A(50,78,50,66),
@@ -1538,7 +1547,7 @@ const FIG=(()=>{
 })();
 // vignette d'un exercice ; size : "" (grande), "mid" ou "mini" ; vide si aucun dessin
 // mouvements de la routine padel : dessin dédié ou position de mobilité
-const PAD_FIG={"Rotation externe couché sur le côté":"Rotation d’Épaule au Sol","Extension de poignet excentrique":"wflex","Élévations latérales haltères":"Élévations Latérales","Oiseau buste penché haltères":"Oiseau Buste Penché","Relevés de genoux suspendu":"Relevés de Genoux Suspendu","Cossack squat":"Squat Cosaque","Trot sur place":"jog","Pas chassés":"shuffle","Balanciers de jambe":"Balanciers de Jambe","Fentes latérales":"Fente de Côté","Grandes fentes avec rotation":"Le Grand Étirement","Dos rond, dos creux":"stancat","Rotations du buste":"twist","Cercles de bras":"cars","Pompes d'omoplates à la grille":"wallscap","Rotations d'épaules, coudes pliés":"rotsh","Genou vers la grille":"kneewall","Montées sur les pointes":"calf","Petits rebonds":"hop","Cercles doux des poignets":"wrist","Flexions et extensions des poignets":"wflex","Rotations des avant-bras":"wrot","Poignets : doigts en bas, doigts en haut":"wflex","Paumes vers le haut, vers le bas":"wpalm","Saut d'allègement et déplacements":"split"};
+const PAD_FIG={"Rotation externe à l'élastique":"bandrot","Écartement d'élastique":"bandpull","Pas chassés":"shuffle","Marche latérale avec élastique":"shuffle","Rotation externe couché sur le côté":"Rotation d’Épaule au Sol","Extension de poignet excentrique":"wflex","Élévations latérales haltères":"Élévations Latérales","Oiseau buste penché haltères":"Oiseau Buste Penché","Relevés de genoux suspendu":"Relevés de Genoux Suspendu","Cossack squat":"Squat Cosaque","Trot sur place":"jog","Pas chassés":"shuffle","Balanciers de jambe":"Balanciers de Jambe","Fentes latérales":"Fente de Côté","Grandes fentes avec rotation":"Le Grand Étirement","Dos rond, dos creux":"stancat","Rotations du buste":"twist","Cercles de bras":"cars","Pompes d'omoplates à la grille":"wallscap","Rotations d'épaules, coudes pliés":"rotsh","Genou vers la grille":"kneewall","Montées sur les pointes":"calf","Petits rebonds":"hop","Cercles doux des poignets":"wrist","Flexions et extensions des poignets":"wflex","Rotations des avant-bras":"wrot","Poignets : doigts en bas, doigts en haut":"wflex","Paumes vers le haut, vers le bas":"wpalm","Saut d'allègement et déplacements":"split"};
 const figFor=(name,size="",two=false)=>{if(Object.hasOwn(PAD_FIG,name)){const k=PAD_FIG[name];return `<span class="fig ${size}">${FIG.keys.includes(k)?FIG.svg(k,false,name):drawPose(k)}</span>`}const pose=String(name).replace(/, côté (gauche|droit)$/,"");if(typeof ART!=="undefined"&&ART[pose])return `<span class="fig ${size}">${drawPose(pose,/droit$/.test(name))}</span>`;const s=FIG.svg(FIG.keyOf(name),two||/2 KB|double KB/i.test(name),name);return s?`<span class="fig ${size}">${s}</span>`:""};
 
 // Schémas de technique : bonhomme de profil (il regarde vers la droite) + kettlebell orange.
@@ -1637,7 +1646,7 @@ function abfFlow(){
 }
 function abfProg(){const k=done().length+1;return `<div class="abfprog"><div class="small muted">${k<=24?`Séance ${k} sur 24`:"Cycle terminé"}, cycle ${P.cycle}</div>${plates()}</div>`}
 let HOFF=0,TLINKS="",HDATE=null;
-const quickBar=()=>`<div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>8 min · hanches, dos, épaules, poignets</i></button><button class="qk-s" data-act="mob-go"><b>Étirements</b><i>Routine du jour</i></button><button class="qk-s" data-act="wk-open"><b>Bilan</b><i>de la semaine</i></button></div>`;
+const quickBar=()=>`<div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>8 min · avant de jouer</i></button><button class="qk-s" data-act="mob-go" data-k="s"><b>Étirements</b><i>Passifs, du jour</i></button><button class="qk-s" data-act="mob-go" data-k="a"><b>Mobilité</b><i>Actives, du jour</i></button><button class="qk-s qk-w" data-act="wk-open"><b>Bilan</b><i>Sommeil et poids</i></button></div>`;
 const weekDays=()=>{const t=today(),m0=monday(t),ds=new Set([...done().map(s=>s.date),...libSessions("force").map(s=>s.date),...calItems().items.filter(x=>x.done).map(x=>x.date)]),pl=new Set(calItems().items.filter(x=>!x.done).map(x=>x.date));return [0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return {d,on:ds.has(d),pl:!ds.has(d)&&d>=t&&pl.has(d),i}})};
 // Semaine en pastilles, toujours visible sous la carte : un clic ouvre la séance du jour.
 function dayDots(){
@@ -1915,7 +1924,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 77</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 83</p></div></section>`;
 }
 
 function viewGuide(){
@@ -3324,14 +3333,18 @@ const gapSteps=()=>gapSec()?[{...R(gapSec()),ready:true}]:[];
 const lightOf=load=>load<=14?12:clamp(Math.round(load*.67/2)*2,12,load-2);
 // Échauffement padel : 8 minutes, debout, sans raquette. [zone, mouvement, secondes, consigne, changer de jambe à mi-temps]
 const PADEL=[
- ["Départ","Trot sur place",20,"Léger, bras relâchés. Monte en rythme doucement."],
+ ["Départ","Trot sur place",60,"Léger, bras relâchés. Monte en rythme doucement pour faire monter le cœur et réchauffer les muscles."],
+ ["Départ","Pas chassés",30,"De petits pas de côté, genoux souples, en restant bas. Sans sauter : un pied reste toujours au sol. Quelques pas à droite, puis à gauche."],
  ["Hanches","Balanciers de jambe",30,"Une main sur la grille, balance une jambe d'avant en arrière. Change de jambe au signal.",true,"jambe"],
  ["Hanches","Fentes latérales",25,"Hanches en arrière, l'autre jambe tendue. Change de côté au signal.",true,"côté"],
  ["Hanches","Grandes fentes avec rotation",25,"Grand pas, main au sol ou sur le genou, ouvre l'autre bras. Change de jambe au signal.",true,"jambe"],
+ ["Activation","Marche latérale avec élastique",40,"Élastique léger juste au-dessus des genoux, pieds à largeur de hanches, genoux un peu fléchis. Fais des pas de côté en gardant l'élastique tendu, sans que les genoux rentrent. Change de sens au signal.",true,"sens"],
  ["Dos","Dos rond, dos creux",25,"Debout, mains sur les cuisses : arrondis puis creuse sans forcer."],
  ["Dos","Rotations du buste",30,"Bras croisés sur la poitrine, tourne d'un côté puis de l'autre, de plus en plus loin."],
  ["Épaules","Cercles de bras",25,"Petits puis grands cercles. Change de sens au signal.",true,"sens"],
  ["Épaules","Pompes d'omoplates à la grille",20,"Bras tendus contre la grille : seules les omoplates bougent."],
+ ["Épaules","Rotation externe à l'élastique",30,"Rien à fixer : tiens l'élastique entre tes deux mains, écartées de la largeur des épaules. Coudes collés au corps et pliés à angle droit, avant-bras devant toi. Écarte les mains vers l'extérieur sans décoller les coudes, puis reviens doucement : 2 secondes à l'aller, 2 au retour."],
+ ["Épaules","Écartement d'élastique",30,"Rien à fixer : tiens l'élastique entre tes deux mains, bras tendus devant toi à hauteur d'épaules. Écarte les bras vers les côtés jusqu'à ouvrir la poitrine, en rapprochant les omoplates, puis reviens lentement. Épaules basses."],
  ["Épaules","Rotations d'épaules, coudes pliés",25,"Coudes à hauteur d'épaule et pliés : avant-bras vers le haut puis vers le bas, lentement."],
  ["Chevilles","Genou vers la grille",25,"Debout, un pied devant : avance le genou, talon collé. Change de pied au signal.",true,"côté"],
  ["Chevilles","Montées sur les pointes",15,"Monte haut, redescends en contrôlant."],
@@ -3350,7 +3363,7 @@ const padelSteps=()=>padelOn().flatMap(([group,name,sec,note,half,unit],i)=>[...
 const WZ=[[/cat-?camel|dos rond/i,"do"],[/rotations thoraciques|rotations du buste/i,"do ep"],[/extensions thoraciques/i,"do ep"],[/cercles d.épaule|cercles de bras|rotations d.épaules/i,"ep"],
  [/wall slides|omoplates|scapulaires/i,"ep do"],[/poignets|avant-bras|paumes/i,"po"],[/suspension/i,"ep do po"],[/cheville|genou vers la grille|pointes|rebonds/i,"mo"],
  [/squat profond|tenu en bas/i,"ha mo"],[/pont fessier/i,"ha is"],[/dead ?bug/i,"fo"],[/goblet|front squat/i,"qu ha fo"],[/soulevé/i,"is ha do"],
- [/abc/i,"ha ep fo"],[/clean/i,"ha ep"],[/press/i,"ep fo"],[/balanciers|fentes latérales/i,"ha is"],[/grandes fentes/i,"ha qu"],[/trot|pas chassés|saut/i,"qu mo"]];
+ [/abc/i,"ha ep fo"],[/clean/i,"ha ep"],[/press/i,"ep fo"],[/balanciers|fentes latérales/i,"ha is"],[/grandes fentes/i,"ha qu"],[/marche latérale/i,"ha qu"],[/rotation externe|écartement/i,"ep do"],[/trot|pas chassés|saut/i,"qu mo"]];
 function wuZones(name){
  const n=String(name).replace(/, (côté|bras|jambe) (gauche|droit)$/,"").replace(/, (gauche|droit)$/,"");
  const mob=MOB.info?.(n);if(mob?.z?.length)return mob.z;
@@ -3447,7 +3460,7 @@ function padelIntro(){
   const no=off.includes(name),last=!no&&off.length>=PADEL.length-1;
   h+=`<li class="${no?"off":""}">${figFor(name,"mini")||'<span class="fig mini"></span>'}<span><strong>${esc(name)}</strong><br><span class="small muted">${no?"Retiré":sec+" s"+(half?" + changement":"")}</span><span class="wzi">${wuMap(name)}</span></span><button class="btn" data-act="x-padel" data-name="${esc(name)}" ${last?"disabled":""} aria-label="${no?"Remettre":"Retirer"} ${esc(name)}">${no?"Remettre":"Retirer"}</button></li>`}
  return `<p>Environ ${min} minutes. Les mouvements s'enchaînent seuls. Debout, au bord du terrain, sans raquette. Aucune douleur : réduis l'amplitude si ça gêne.</p>
- <button class="btn primary big" data-act="x-go">Lancer l'échauffement</button><p class="small muted">Retire ce dont tu n'as pas besoin aujourd'hui. Ton choix est conservé.</p>${h}</ul></div>`;
+ <p class="small"><strong>Matériel :</strong> un élastique léger. Rien à fixer : pour les épaules, tu le tiens entre tes deux mains. Pour la marche latérale, il se place autour des cuisses.</p><button class="btn primary big" data-act="x-go">Lancer l'échauffement</button><p class="small muted">Retire ce dont tu n'as pas besoin aujourd'hui. Ton choix est conservé.</p>${h}</ul></div>`;
 }
 function wuIntro(){
  if(X.prog==="wupadel")return padelIntro();
@@ -4098,15 +4111,46 @@ function healthDelete(date){
 // Une famille ne sert qu'une fois par routine : pas deux variantes du même geste.
 // Les postures avancées (chandelle, charrue, grand écart…) et le gainage ne sont jamais choisis automatiquement.
 const STATIC={
- ha:[["Fente Avant","fente"],["Chiffre Quatre Couché","fessier"],["Posture de la Grenouille","adducteurs"],["Pigeon","fessier"],["Étirement au Canapé","fente","banc"],["Papillon","adducteurs"],["Pose de Lézard","fente"],["Fente de Côté","fente-cote"],["Bascules 90/90","9090"],["Étirement du Psoas au Mur","psoas"],["Le Grand Étirement","grand"],["Cercles de Hanche Contrôlés","cercles-hanche"]],
+ ha:[["Fente Avant","fente"],["Chiffre Quatre Couché","fessier"],["Posture de la Grenouille","adducteurs"],["Pigeon","fessier"],["Étirement au Canapé","fente","banc"],["Papillon","adducteurs"],["Pose de Lézard","fente"],["Fente de Côté","fente-cote"],["Étirement du Psoas au Mur","psoas"],["Papillon Incliné","papillon-inc"],["Pigeon double","fessier-double"]],
  is:[["Ischio Couché","ischio-dos"],["Pince","pince"],["Fente Inversée","ischio-genou"],["Sauteur de Haie","pince"],["Jambes contre le Mur","ischio-dos"],["Posture du Grand Angle","grand-angle"],["Flexion Avant","debout-avant"]],
  qu:[["Étirements des Quads","quad-couche"],["Étirement au Canapé","fente","banc"],["Quadriceps à Genoux","fente"]],
- mo:[["Mollet au Mur","mollet"],["Mollet Genou Plié","soleaire"],["Chien Tête en Bas","chien"],["Genou au Mur","genou-mur"],["Thunderbolt","orteils"],["Cercles de Chevilles","chevilles"]],
- ep:[["Pectoral au Mur","pectoraux"],["Pose de Chiot","dorsaux"],["Tricep au Dessus de la Tête","triceps"],["Câlin à un Bras","arriere"],["Rotation d’Épaule au Sol","rotation-ep"],["Étirement Thoracique sur Banc","dorsaux","banc"],["Suspension à la Barre","dorsaux","barre"],["Anges au Mur","anges"],["Cercles d’Épaule Contrôlés","cercles-ep"],["Ouverture du Torse","ouverture"]],
- do:[["Posture de l’Enfant","enfant"],["Cobra","extension"],["Torsion Allongée","rotation"],["Enfiler l’Aiguille","aiguille"],["Rouleau Dorsal","extension","rouleau"],["Chat-Vache","chat-vache"],["Rotation Thoracique","rotation-th"],["Livre Ouvert","livre"],["Flexion Latérale Debout","lateral"]],
- nu:[["Inclinaison de Nuque","nuque-cote"],["Rotation de Nuque","nuque-rotation"],["Menton Rentré","menton"],["Demi-cercles de Nuque","nuque-demi"]],
+ mo:[["Mollet au Mur","mollet"],["Mollet Genou Plié","soleaire"],["Chien Tête en Bas","chien"],["Thunderbolt","orteils"],["Squat des doigts de pied","orteils-pieds"]],
+ ep:[["Pectoral au Mur","pectoraux"],["Pose de Chiot","dorsaux"],["Tricep au Dessus de la Tête","triceps"],["Câlin à un Bras","arriere"],["Rotation d’Épaule au Sol","rotation-ep"],["Étirement Thoracique sur Banc","dorsaux","banc"],["Suspension à la Barre","dorsaux","barre"],["Ouverture du Torse","ouverture"]],
+ do:[["Posture de l’Enfant","enfant"],["Cobra","extension"],["Torsion Allongée","rotation"],["Enfiler l’Aiguille","aiguille"],["Rouleau Dorsal","extension","rouleau"],["Flexion Latérale Debout","lateral"],["Torsion Assise","torsion-assise"],["Torsion du Sphinx","sphinx"],["Genoux à la Poitrine","genoux-poitrine"]],
+ nu:[["Inclinaison de Nuque","nuque-cote"],["Rotation de Nuque","nuque-rotation"]],
  po:[["Extension du Poignet","poignet-ext"],["Flexion du Poignet","poignet-flex"],["Prière","poignet-ext"]]
 };
+// Mobilité active : mouvements d'amplitude (pas de tenue passive), classés par zone. Le choix tourne chaque jour.
+const MOBA={
+ nu:["Demi-cercles de Nuque","Menton Rentré","Hochements de Tête (sur le Dos)","Rotations de Tête","Balancier Mené par la Tête"],
+ ep:["Cercles d’Épaules","Cercles d’Épaule Contrôlés","Anges au Mur","Passages d’Épaules au Bâton","Chenille"],
+ do:["Chat-Vache","Rotation Thoracique","Livre Ouvert","Scorpion","Roulade Segmentée","Balancier à Quatre Pattes","Le Grand Étirement","Respiration Crocodile"],
+ ha:["Cercles de Hanche Contrôlés","Bascules 90/90","Adducteurs à Quatre Pattes","Grenouille en Va-et-Vient","Squat Cosaque","Balanciers de Jambe","Balancier Mains et Pieds","Squat Profond","Roulade de la Grenouille","Cercles de Hanches","Squat Assisté Bras Levé"],
+ is:["Chenille","Balanciers de Jambe","Chien qui Pédale","Squat Cosaque"],
+ mo:["Genou au Mur","Cercles de Chevilles","Chien qui Pédale","Squat Profond"],
+ fo:["Ramper Bébé","Cross-Crawl Debout","Ramper Léopard","Insecte Mort","Ramper en Arrière","Du Sol à Debout","Marche sur Place"],
+ po:["Cercles de Poignets"]
+};
+const MOBA_NEEDS={"Passages d’Épaules au Bâton":"barre"};
+// thèmes du jour : l'ordre des zones travaillées
+const MTHEMES=[["Hanches libres",["fo","ha","ha","do","ha","mo","is","ha","fo"]],["Dos et épaules",["nu","ep","do","ep","do","po","ha","fo","do"]],["Corps entier",["nu","ep","do","ha","is","mo","fo","ha","do"]],["Bas du corps",["mo","ha","is","ha","mo","fo","ha","do","is"]],["Haut du corps",["nu","ep","ep","do","do","po","fo","ha","ep"]],["Rotations",["do","ha","ep","do","ha","fo","nu","mo","do"]],["Réveil et équilibre",["fo","do","ha","ep","mo","nu","fo","ha","ep"]]];
+const STHEMES=[["Hanches et jambes",["ha","is","qu","ha","mo","is","ha"]],["Haut du corps",["ep:pectoraux","ep:dorsaux","ep:triceps","do","nu","po","ep:arriere"]],["Corps entier",["ha","is","ep","do","mo","qu","ha","po","nu"]],["Dos et hanches",["do","ha","do","ha","is","mo","do"]],["Détente",["do","ha","is","do","nu","ha","ep"]],["Jambes lourdes",["mo","qu","is","ha","mo","is","qu"]],["Épaules et nuque",["ep:pectoraux","nu","ep:dorsaux","po","do","ep:triceps","nu"]]];
+function buildActive({slots,weak=[],seconds,equip,find,rot=0}){
+ const picks=[],names=new Set(),used=()=>picks.reduce((a,x)=>a+x.d,0),room=()=>seconds-used();
+ const add=(zone,k)=>{
+  const cs=(MOBA[zone]||[]).filter(n=>!names.has(n)&&find(n)&&allowed(MOBA_NEEDS[n],equip));
+  if(!cs.length)return false;
+  const n=cs[(rot*3+zone.charCodeAt(0)*7+k)%cs.length],p=find(n);
+  let d=p.b===1?60:p.d>=90?90:p.d>=60?60:45;
+  if(d>room()){if(room()<30)return false;d=Math.floor(room()/15)*15}
+  picks.push({n,d,zone});names.add(n);return true};
+ const seq=[...weak.filter(z=>MOBA[z]),...slots];
+ for(let k=0;k<seq.length*4&&room()>=30;k++)add(seq[k%seq.length],k);
+ // le temps restant allonge chaque mouvement (par pas de 15 s), jusqu'à 2 min au plus
+ for(let i=0;room()>=15&&i<200;i++){const x=picks[i%Math.max(1,picks.length)];if(!x)break;const p=find(x.n);if(x.d+15<=(p.b===1?120:90))x.d+=15;else if(picks.every(y=>y.d+15>(find(y.n).b===1?120:90)))break}
+ picks.sort((a,b)=>find(a.n).v-find(b.n).v);
+ return picks.map(x=>[x.n,x.d,ZONES_NAME[x.zone]]);
+}
 // Routine après la séance : les zones que les mouvements font travailler, dans l'ordre d'importance.
 const AFTER={
  abc:["ha","ha","is","mo","ep:dorsaux","po","qu","do","ha"],
@@ -4759,7 +4803,7 @@ const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+S
 const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
 
 /* ---------- sauvegarde : document « mob » du carnet ---------- */
-const blank=()=>({days:{},tests:{},custom:osSeeds(),osSeeded:1,userEx:[],over:{},edits:{},prep:5,voice:false,protoDur:900,d15:1,equip:{barre:true},t:0});
+const blank=()=>({days:{},tests:{},custom:osSeeds(),osSeeded:1,userEx:[],over:{},edits:{},prep:5,voice:false,protoDur:900,mobDur:900,d15:1,equip:{barre:true},t:0});
 // reconstruit chaque champ avec le bon type (sauvegarde en ligne ou fichier importé)
 function clean(o){
   const S=blank();if(!o||typeof o!=="object"||o.deleted){regUser([]);return S}
@@ -4785,7 +4829,7 @@ function clean(o){
   // positions retirées ("") ou remplacées dans les routines proposées
   for(const [k,v] of Object.entries(o.edits||{})){if(!v||typeof v!=="object")continue;
     const m=Object.fromEntries(Object.entries(v).filter(([n,to])=>find(n)&&(to===""||find(to))));if(Object.keys(m).length)S.edits[k.slice(0,40)]=m}
-  S.prep=[0,5,10].includes(o.prep)?o.prep:5;S.voice=!!o.voice;S.protoDur=o.d15?num(o.protoDur,60,3600,900):900;S.d15=1;if(o.equip&&typeof o.equip==="object")S.equip=Object.fromEntries(["barre","banc","rouleau"].map(k=>[k,!!o.equip[k]]));S.t=num(o.t,0,1e14,0);
+  S.prep=[0,5,10].includes(o.prep)?o.prep:5;S.voice=!!o.voice;S.protoDur=o.d15?num(o.protoDur,60,3600,900):900;S.d15=1;S.mobDur=num(o.mobDur,60,3600,900);if(o.equip&&typeof o.equip==="object")S.equip=Object.fromEntries(["barre","banc","rouleau"].map(k=>[k,!!o.equip[k]]));S.t=num(o.t,0,1e14,0);
   return S;
 }
 let S=blank();
@@ -4886,7 +4930,7 @@ const built=()=>[
   ...[5,10,15,20].map(m=>({g:TD,id:"d-"+m+"-"+kitKey(),base:"d-"+m,t:m+" min",p:make(AFTER.rest,m*60)})),
   ...Object.keys(STATIC).map(z=>({g:TZ,id:"z-"+z+"-"+kitKey(),base:"z-"+z,t:Z[z],p:make(Array(8).fill(z),480)}))
 ];
-const all=()=>[...custom(),...R,...built(),protocol()];
+const all=()=>[...custom(),...R,...built(),protocol(),protocolA()];
 function sections(groups,kind){
   const out=[];
   for(const g of groups){
@@ -4924,14 +4968,27 @@ function library(kind){
   return box;
 }
 function renderHome(){$("sections").replaceChildren(stretchCard(),library("s"),...sections(["Mes routines",TD,TZ,O,PO],"s"))}
-function renderActive(){$("asections").replaceChildren(...sections([RT],"a"),warmCard(),padelCard(),library("a"),...sections(["Original Strength","Mes routines",AV,M,MZ,RP,GA],"a"))}
+function mobCard(){
+  const r=protocolA(),card=el("div","hero");
+  card.append(el("b","","Mobilité du jour"),el("span","small","Mouvements actifs : tu bouges chaque articulation dans toute son amplitude, avec contrôle. Rien n’est tenu. Un thème différent chaque jour."),
+    el("p","",r.t.replace("Mobilité du jour : ","Aujourd’hui : ")+" · "+steps(r).length+" exercices."),
+    chips(DURATIONS.map(m=>[m,m+" min"]),mobMin(),m=>S.mobDur=m*60),
+    btn("Voir ma routine",()=>{cur=r.id;show("detail")},"primary"));
+  const kit=el("div","chips");
+  for(const [k,l] of [["barre","Barre"]]){const b=btn((S.equip[k]?"✓ ":"")+l,()=>{S.equip={...S.equip,[k]:!S.equip[k]};save();refresh()},S.equip[k]?"sel":"");b.setAttribute("aria-pressed",!!S.equip[k]);kit.append(b)}
+  card.append(el("span","small","Matériel disponible :"),kit);
+  return card;
+}
+function renderActive(){$("asections").replaceChildren(mobCard(),...sections([RT],"a"),warmCard(),padelCard(),library("a"),...sections(["Original Strength","Mes routines",AV,M,MZ,RP,GA],"a"))}
 
 /* ---------- mobilité : test, scores, protocole ---------- */
 const testKeys=()=>Object.keys(S.tests).sort();
 const average=s=>Math.round(Object.values(s).reduce((a,b)=>a+b,0)/Object.values(s).length);
 const lastScores=()=>S.tests[testKeys().pop()];
-const DURATIONS=[8,15,22];
-const protoMin=()=>DURATIONS.reduce((a,m)=>Math.abs(m*60-S.protoDur)<Math.abs(a*60-S.protoDur)?m:a,8);
+const DURATIONS=[5,10,15,20,25,30];
+const nearMin=sec=>DURATIONS.reduce((a,m)=>Math.abs(m*60-sec)<Math.abs(a*60-sec)?m:a,15);
+const protoMin=()=>nearMin(S.protoDur);
+const mobMin=()=>nearMin(S.mobDur);
 let moment=null,lift=null;
 // choix du moment : d'après le carnet, modifiable
 function choice(){
@@ -4940,8 +4997,13 @@ function choice(){
   return {t,mo,lf,ctx:mo==="rest"?"rest":lf};
 }
 function protocol(){
-  const {ctx}=choice(),weak=weakZones(lastScores());
-  const rot=dayRot();return {id:["p",ctx,protoMin(),kitKey(),weak.join(""),"r"+rot%997].join("-"),base:"p-"+ctx,g:"",t:CTX_NAME[ctx],auto:true,p:make(AFTER[ctx],protoMin()*60,weak,rot)};
+  const {ctx}=choice(),weak=weakZones(lastScores()),rot=dayRot(),th=ctx==="rest"?STHEMES[rot%STHEMES.length]:null;
+  return {id:["p",ctx,protoMin(),kitKey(),weak.join(""),"r"+rot%997].join("-"),base:"p-"+ctx,g:"",t:CTX_NAME[ctx]+(th?" : "+th[0]:""),auto:true,p:make(th?th[1]:AFTER[ctx],protoMin()*60,weak,rot)};
+}
+// Mobilité du jour : mouvements actifs, un thème différent chaque jour
+function protocolA(){
+  const weak=weakZones(lastScores()),rot=dayRot(),th=MTHEMES[rot%MTHEMES.length];
+  return {id:["m",mobMin(),kitKey(),weak.join(""),"r"+rot%997].join("-"),base:"m-day",g:"",t:"Mobilité du jour : "+th[0],auto:true,p:buildActive({slots:th[1],weak,seconds:mobMin()*60,equip:S.equip,find,rot})};
 }
 function chips(list,current,pickIt){
   const c=el("div","chips");
@@ -4951,7 +5013,7 @@ function chips(list,current,pickIt){
 function stretchCard(){
   const {t,mo,lf}=choice(),weak=weakZones(lastScores()),card=el("div","hero"),r=protocol();
   const why=t.when==="before"?"Ta séance reste à faire : avant la charge, place aux mouvements actifs.":t.when==="after"?"D’après ton carnet, ta séance du jour est faite.":"D’après ton carnet, pas de séance aujourd’hui.";
-  card.append(el("b","","Aujourd’hui"),el("span","small",why));
+  card.append(el("b","","Étirements du jour"),el("span","small","Étirements passifs : tu tiens une position et le muscle se relâche, pour gagner en souplesse. "+why));
   if(t.when==="before")card.append(btn("Voir l’échauffement",()=>show("active")));
   card.append(chips([["after","Après la séance"],["rest","Repos"]],mo,v=>moment=v));
   if(mo!=="rest")card.append(chips([["abc","ABC"],["press","Press"],["both","Les deux"]],lf,v=>lift=v));
@@ -5373,7 +5435,7 @@ return {
   refresh,clean,
   sync(){try{S=clean(docs.mob);unreadable=false}catch(e){unreadable=true;console.error(e)}},
   open(){moment="after";show("home")},
-  go(){moment="after";show("home");startSession(protocol())},
+  go(k){if(k==="a"){show("active");return startSession(protocolA())}moment="after";show("home");startSession(protocol())},
   info:n=>find(n),
   map:bodyMap,zn:z=>Z[z],
   leave(){if(!$("player").hidden)closePlayer()}
@@ -5640,7 +5702,7 @@ document.addEventListener("click",e=>{
  if(act==="export-json"){wkSave({lastBackup:today()});return offer("abf-sauvegarde.json",JSON.stringify({app:"abf",exported:today(),docs},null,1))}
  if(act==="wk-open")return wkShow();
  if(act==="wk-nav")return wkNav(+el.dataset.d);
- if(act==="mob-go"){closeSheet();location.hash="mobilite";render();return MOB.go()}
+ if(act==="mob-go"){closeSheet();location.hash="mobilite";render();return MOB.go(el.dataset.k)}
  if(act==="wk-share")return wkShare();
  if(act==="wk-ics")return wkIcs();
  if(act==="wk-gcal")return wkGcal();
