@@ -1646,7 +1646,7 @@ function abfFlow(){
 }
 function abfProg(){const k=done().length+1;return `<div class="abfprog"><div class="small muted">${k<=24?`Séance ${k} sur 24`:"Cycle terminé"}, cycle ${P.cycle}</div>${plates()}</div>`}
 let HOFF=0,TLINKS="",HDATE=null;
-const quickBar=()=>`<div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>8 min · avant de jouer</i></button><button class="qk-s" data-act="mob-go" data-k="s"><b>Étirements</b><i>Passifs, du jour</i></button><button class="qk-s" data-act="mob-go" data-k="a"><b>Mobilité</b><i>Actives, du jour</i></button><button class="qk-s qk-w" data-act="wk-open"><b>Bilan</b><i>Sommeil et poids</i></button></div>`;
+const quickBar=()=>`<div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>${Math.round(totals(wuSteps("padel")).sec/60)} min · avant de jouer</i></button><button class="qk-s" data-act="mob-go" data-k="s"><b>Étirements</b><i>Passifs, du jour</i></button><button class="qk-s" data-act="mob-go" data-k="a"><b>Mobilité</b><i>Actives, du jour</i></button><button class="qk-s qk-w" data-act="wk-open"><b>Bilan</b><i>Sommeil et poids</i></button></div>`;
 const weekDays=()=>{const t=today(),m0=monday(t),ds=new Set([...done().map(s=>s.date),...libSessions("force").map(s=>s.date),...calItems().items.filter(x=>x.done).map(x=>x.date)]),pl=new Set(calItems().items.filter(x=>!x.done).map(x=>x.date));return [0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return {d,on:ds.has(d),pl:!ds.has(d)&&d>=t&&pl.has(d),i}})};
 // Semaine en pastilles, toujours visible sous la carte : un clic ouvre la séance du jour.
 function dayDots(){
@@ -1924,7 +1924,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 83</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 85</p></div></section>`;
 }
 
 function viewGuide(){
@@ -3331,7 +3331,7 @@ const swapField=id=>`<label class="field">Temps pour changer de côté<select da
 const swapSteps=()=>swapSec()?[{...R(swapSec()),ready:true}]:[];
 const gapSteps=()=>gapSec()?[{...R(gapSec()),ready:true}]:[];
 const lightOf=load=>load<=14?12:clamp(Math.round(load*.67/2)*2,12,load-2);
-// Échauffement padel : 8 minutes, debout, sans raquette. [zone, mouvement, secondes, consigne, changer de jambe à mi-temps]
+// Échauffement padel : environ 10 minutes, debout, sans raquette. [zone, mouvement, secondes, consigne, changer de jambe à mi-temps]
 const PADEL=[
  ["Départ","Trot sur place",60,"Léger, bras relâchés. Monte en rythme doucement pour faire monter le cœur et réchauffer les muscles."],
  ["Départ","Pas chassés",30,"De petits pas de côté, genoux souples, en restant bas. Sans sauter : un pied reste toujours au sol. Quelques pas à droite, puis à gauche."],
@@ -4348,7 +4348,7 @@ function wkAdvice(s){
  if(s.padel&&s.mob<2)return "Padel cette semaine : ajoute 5 à 10 min de mobilité hanches et épaules.";
  if(s.sleep!=null&&s.sleep<390)return `Sommeil court (${hSleep(s.sleep)} en moyenne) : garde les charges et vise 7 h.`;
  if(miss>0&&s.plan)return s.end?`Il manque ${miss} séance${miss>1?"s":""} ABF : place-${miss>1?"les":"la"} en début de semaine prochaine.`:`Il reste ${miss} séance${miss>1?"s":""} ABF à faire cette semaine.`;
- if(s.mob===0)return "Aucune mobilité cette semaine : 8 minutes après la prochaine séance suffisent.";
+ if(s.mob===0)return "Aucune mobilité cette semaine : 15 minutes après la prochaine séance suffisent.";
  return "Semaine solide. Garde le même rythme.";
 }
 const wkRange=s=>`${fmtDay(s.m0)} au ${fmtDay(s.e)}`;
@@ -4404,7 +4404,7 @@ function padelNote(){
   if(!WK().padel)return "";const t=today();
   if(!libSessions().some(s=>s.date===t&&/padel/i.test((s.prog||"")+" "+(progOf(s.prog)?.name||"")))&&!(Array.isArray(P.padelLog)?P.padelLog:[]).some(x=>isNum(x)&&iso(new Date(x))===t))return "";
   if((docs.mob?.days?.[t]?.s||0)>=60)return "";
-  return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">8 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob">Étirements après le padel</button></div></div>`;
+  return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">15 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob">Étirements après le padel</button></div></div>`;
  }catch{return ""}
 }
 // Séances à venir, une entrée par bloc : ABC et Press en bleu, Renfo A et B en orange.
@@ -5435,7 +5435,7 @@ return {
   refresh,clean,
   sync(){try{S=clean(docs.mob);unreadable=false}catch(e){unreadable=true;console.error(e)}},
   open(){moment="after";show("home")},
-  go(k){if(k==="a"){show("active");return startSession(protocolA())}moment="after";show("home");startSession(protocol())},
+  go(k){const r=k==="a"?protocolA():protocol();cur=r.id;show("detail")},
   info:n=>find(n),
   map:bodyMap,zn:z=>Z[z],
   leave(){if(!$("player").hidden)closePlayer()}
