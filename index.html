@@ -1878,7 +1878,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 69</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 70</p></div></section>`;
 }
 
 function viewGuide(){
@@ -4308,22 +4308,29 @@ function padelNote(){
   return `<div class="note padelnote"><strong>Padel fait : étire-toi</strong><p class="small">8 minutes pour les hanches, le dos et les épaules.</p><div class="btns"><button class="btn primary" data-act="mob">Étirements après le padel</button></div></div>`;
  }catch{return ""}
 }
-function wkPlan(){
- const c=WK(),by=["SU","MO","TU","WE","TH","FR","SA"],d=new Set((P.spacing==="lms"?[1,3,6]:[1,3,5]).concat(P.forceDays||[]));
- let first=today();for(let i=0;i<7&&!d.has(parseDay(first).getDay());i++)first=addDays(first,1);
- const [h,m]=c.time.split(":"),p=n=>String(n).padStart(2,"0"),day=first.replace(/-/g,""),end=new Date(2000,0,1,+h,+m+45);
- return {rule:"FREQ=WEEKLY;BYDAY="+[...d].map(i=>by[i]).join(","),start:`${day}T${p(h)}${p(m)}00`,end:`${day}T${p(end.getHours())}${p(end.getMinutes())}00`};
+// Séances à venir, une entrée par bloc : ABC et Press en bleu, Renfo A et B en orange.
+function wkEvents(){
+ const [h,m]=WK().time.split(":").map(Number),out=[],byDay={};
+ calItems().items.filter(i=>!i.done&&i.date>=today()&&(i.kind==="abf"||i.kind==="force")).forEach(i=>{
+  const L=i.kind==="force"?[{name:"Renfo "+(i.v==="B"?"B":"A"),color:"orange",min:45}]:(()=>{const pl=PLAN.find(p=>p.week===i.w&&p.day===i.d);return pl?blocksOf(pl.order).map(b=>({name:b==="press"?"Press":"ABC",color:"blue",min:b==="press"?20:25})):[]})();
+  L.forEach(e=>(byDay[i.date]??=[]).push(e))});
+ for(const date of Object.keys(byDay).sort()){let t=h*60+m;for(const e of byDay[date]){out.push({...e,date,start:t,end:t+e.min,icon:e.color==="blue"?"🔵":"🟠"});t+=e.min}}
+ return out;
 }
+const wkStamp=(date,min)=>{const p=n=>String(n).padStart(2,"0");return date.replace(/-/g,"")+"T"+p(Math.floor(min/60)%24)+p(min%60)+"00"};
 async function wkIcs(){
- const z=wkPlan();
- const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Carnet Armor Building//FR","BEGIN:VEVENT","UID:carnet-rappel@armor-building","DTSTAMP:"+z.start.slice(0,8)+"T000000Z","DTSTART:"+z.start,"DTEND:"+z.end,"RRULE:"+z.rule,"SUMMARY:Séance Armor Building","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Séance du jour","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
- const f=new File([ics],"carnet-rappels.ics",{type:"text/calendar"});
- try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:"Rappels de séance"});return}}catch(e){if(e&&e.name==="AbortError")return}
+ const ev=wkEvents();if(!ev.length)return toast("Aucune séance prévue à ajouter");
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Carnet Armor Building//FR"];
+ ev.forEach((e,i)=>L.push("BEGIN:VEVENT",`UID:carnet-${e.date}-${i}@armor-building`,"DTSTAMP:"+today().replace(/-/g,"")+"T000000Z","DTSTART:"+wkStamp(e.date,e.start),"DTEND:"+wkStamp(e.date,e.end),`SUMMARY:${e.icon} ${e.name}`,"COLOR:"+e.color,"CATEGORIES:"+(e.color==="blue"?"ABF":"Renfo"),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e.name,"TRIGGER:PT0M","END:VALARM","END:VEVENT"));
+ L.push("END:VCALENDAR");const ics=L.join("\r\n");
+ const f=new File([ics],"carnet-seances.ics",{type:"text/calendar"});
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:"Séances à venir"});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("Fichier téléchargé : ouvre-le pour l'ajouter");return}catch{}
- offer("carnet-rappels.ics",ics);
+ offer("carnet-seances.ics",ics);
 }
 function wkGcal(){
- const z=wkPlan(),u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Séance Armor Building")+"&dates="+z.start+"/"+z.end+"&ctz="+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris")+"&recur="+encodeURIComponent("RRULE:"+z.rule)+"&details="+encodeURIComponent("Séance du jour");
+ const e=wkEvents()[0];if(!e)return toast("Aucune séance prévue à ajouter");
+ const u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.icon+" "+e.name)+"&dates="+wkStamp(e.date,e.start)+"/"+wkStamp(e.date,e.end)+"&ctz="+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris");
  const w=window.open(u,"_blank");if(!w)location.href=u;
 }
 async function wkOffline(){
@@ -4337,8 +4344,8 @@ const wkSettings=()=>{const c=WK();return `<section class="block"><h2>Rappels</h
  <label class="field">Rappel de séance<select id="wk-on">${opts([[false,"Désactivé"],[true,"Activé"]],c.on)}</select></label>
  <label class="field">Heure du rappel<input type="time" id="wk-time" value="${esc(c.time)}"></label>
  <label class="field">Étirements après le padel<select id="wk-padel">${opts([[true,"Me le rappeler"],[false,"Non"]],c.padel)}</select></label>
- <div class="btns"><button class="btn" data-act="wk-notif">Autoriser les notifications</button><button class="btn" data-act="wk-gcal">Ajouter à Google Agenda</button><button class="btn" data-act="wk-ics">Envoyer le fichier .ics</button></div>
- <p class="small muted">Le rappel s'affiche quand l'app est ouverte. Pour un rappel qui sonne app fermée, ajoute-le à Google Agenda (le plus simple).</p></div></section>`};
+ <div class="btns"><button class="btn" data-act="wk-notif">Autoriser les notifications</button><button class="btn" data-act="wk-gcal">Prochaine séance dans Google Agenda</button><button class="btn" data-act="wk-ics">Ajouter les 4 semaines à venir</button></div>
+ <p class="small muted">Le rappel s'affiche quand l'app est ouverte. ABC et Press sont en bleu (🔵), les renfos en orange (🟠). Pour un rappel qui sonne app fermée, ajoute les séances à ton agenda.</p></div></section>`};
 const wkDataInfo=()=>`<p class="small">Dernière sauvegarde : <strong>${WK().lastBackup?esc(fmtDay(WK().lastBackup,true)):"aucune"}</strong>. Le dimanche, l'app te propose de sauvegarder.</p><p class="small">Mode hors-ligne : <strong id="offl">vérification…</strong></p>`;
 document.addEventListener("change",e=>{
  const t=e.target;if(!t||!/^wk-/.test(t.id||""))return;
