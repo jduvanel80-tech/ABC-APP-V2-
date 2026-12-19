@@ -1678,7 +1678,7 @@ function abfFlow(){
 function abfProg(){const k=done().length+1;return `<div class="abfprog"><div class="small muted">${k<=24?`Séance ${k} sur 24`:"Cycle terminé"}, cycle ${P.cycle}</div>${plates()}</div>`}
 let HOFF=0,TLINKS="",HDATE=null;
 const SETOPEN={};
-const quickBar=()=>`<div class="qkw"><div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>${Math.round(totals(wuSteps("padel")).sec/60)} min · avant de jouer</i></button><button class="qk-s" data-act="mob-go" data-k="s"><b>Étirements</b><i>Passifs, du jour</i></button><button class="qk-s" data-act="mob-go" data-k="a"><b>Mobilité</b><i>Actives, du jour</i></button><button class="qk-s qk-w" data-act="wk-open"><b>Bilan</b><i>Sommeil et poids</i></button></div><div class="qkline">${padelDay()?'<span>✓ Padel noté aujourd\'hui</span><button data-act="pad-undo">Annuler</button>':'<button data-act="pad-played">J\'ai joué au padel</button>'}</div></div>`;
+const quickBar=()=>`<div class="qk"><button class="qk-main" data-act="wu" data-id="wupadel"><b>Échauffement padel</b><i>${Math.round(totals(wuSteps("padel")).sec/60)} min · avant de jouer</i></button><button class="qk-s" data-act="mob-go" data-k="s"><b>Étirements</b><i>Passifs, du jour</i></button><button class="qk-s" data-act="mob-go" data-k="a"><b>Mobilité</b><i>Actives, du jour</i></button><button class="qk-s qk-w" data-act="wk-open"><b>Bilan</b><i>Sommeil et poids</i></button></div>`;
 const weekDays=()=>{const t=today(),m0=monday(t),ds=new Set([...done().map(s=>s.date),...libSessions("force").map(s=>s.date),...calItems().items.filter(x=>x.done).map(x=>x.date)]),pl=new Set(calItems().items.filter(x=>!x.done).map(x=>x.date));return [0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return {d,on:ds.has(d),pl:!ds.has(d)&&d>=t&&pl.has(d),i}})};
 // Semaine en pastilles, toujours visible sous la carte : un clic ouvre la séance du jour.
 function dayDots(){
@@ -1965,7 +1965,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde (remplace tout)<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 87</p></div></section>
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 89</p></div></section>
  </div></details>`;
 }
 
@@ -2746,6 +2746,7 @@ if(act==="x-unshift"){const a=[...(P.shifts||[])];if(!a.length)return;a.pop();P.
  if(!X)return;
  wakeUp();xBeat=Date.now();
  if(act==="x-skip")return wuEnd(false);
+ if(act==="x-padel-solo"){const n=padelMark();if(X){clearInterval(xTicker);X=null}closeRun();return toast(n?"Partie de padel comptée":"Déjà comptée pour cette partie")}
  if(act==="x-padel-done"&&X?.warm){const n=padelMark();clearInterval(xTicker);X=null;closeRun();return toast(n?"Échauffement terminé : padel compté":"Échauffement terminé")}
  if(act==="x-padel"){
   if(X.started)return;
@@ -3337,17 +3338,17 @@ function extraAction(act,el){
 /* ---------- échauffement guidé ---------- */
 // Un mouvement : [nom, secondes, reps affichées (texte), consigne]. Les mouvements par côté font deux étapes.
 const WU={
- cat:["Cat-camel",40,"8 reps","À quatre pattes, arrondis puis creuse le dos en respirant."],
- tspine:["Rotations thoraciques",25,"6 reps","Main derrière la tête : coude vers le bras d'appui, puis vers le plafond.","côté"],
- cars:["Cercles d'épaule (CARs)",30,"5 cercles","Bras tendu, grand cercle lent sans tourner le buste.","bras"],
+ cat:["Cat-camel",30,"6 reps","À quatre pattes, arrondis puis creuse le dos en respirant."],
+ tspine:["Rotations thoraciques",20,"5 reps","Main derrière la tête : coude vers le bras d'appui, puis vers le plafond.","côté"],
+ cars:["Cercles d'épaule (CARs)",25,"4 cercles","Bras tendu, grand cercle lent sans tourner le buste.","bras"],
  tchair:["Extensions thoraciques",35,"8 reps","À genoux, mains sur une chaise : laisse descendre la poitrine."],
  wall:["Wall slides",35,"10 reps","Dos au mur, glisse les bras vers le haut sans forcer le contact."],
- hang:["Suspension à la barre",30,"30 secondes","Prise ferme, épaules actives sans te crisper, respire. En cas de gêne, pieds au sol ou arrête."],
+ hang:["Suspension à la barre",20,"20 secondes","Prise ferme, épaules actives sans te crisper, respire. En cas de gêne, pieds au sol ou arrête."],
  wrist:["Cercles de poignets",30,"10 par sens","Lentement, dans un sens puis dans l'autre."],
  ankle:["Flexions de cheville",30,"10 reps","Un genou au sol, avance l'autre genou au-delà des orteils, talon collé.","côté"],
  deep:["Squat profond tenu",30,"30 secondes","KB contre la poitrine, les coudes écartent les genoux."],
- bridge:["Pont fessier",36,"12 reps","Monte les hanches et serre 1 seconde, sans cambrer."],
- deadbug:["Dead bug",50,"8 par côté","Bras au plafond, genoux à 90°. Allonge bras et jambe opposés, bas du dos plaqué."],
+ bridge:["Pont fessier",30,"10 reps","Monte les hanches et serre 1 seconde, sans cambrer."],
+ deadbug:["Dead bug",40,"6 par côté","Bras au plafond, genoux à 90°. Allonge bras et jambe opposés, bas du dos plaqué."],
  scap:["Pompes scapulaires",30,"10 reps","Bras tendus, seules les omoplates bougent. Sur les genoux si besoin."],
  goblet:["Goblet squats",30,"8 reps","KB tenue par les cornes, buste droit."],
  dead:["Soulevé de terre 1 KB",25,"8 reps","Hanches en arrière, dos plat."],
@@ -3357,14 +3358,18 @@ const WU={
  front1:["Front squats 1 KB",22,"5 reps","KB sur la poitrine d'un côté, buste gainé.","côté"],
  clean2:["Cleans 2 KB",18,"3 reps","Même geste qu'avec une KB, les deux ensemble."],
  halo:["Halos KB",30,"8 par sens","KB de 12 kg autour de la tête, coudes près du corps."],
- rot:["Rotation externe couché sur le côté",40,"2 × 15 par bras","Haltère de 2-4 kg, coude collé au corps. Renforce la coiffe des rotateurs.","bras"],
- wext:["Extension de poignet excentrique",40,"2 × 15 par bras","Haltère de 2-4 kg, descente en 3-4 s. Prévient le tennis elbow.","bras"],
+ rot:["Rotation externe couché sur le côté",30,"12 lentes par bras","Haltère de 2-4 kg, coude collé au corps. Renforce la coiffe des rotateurs.","bras"],
+ wext:["Extension de poignet excentrique",30,"12 par bras","Haltère de 2-4 kg, descente en 3-4 s. Prévient le tennis elbow.","bras"],
  swingl:["Swings légers",30,"10 reps","KB de 20 kg, hanches qui claquent."],
  swingp:["Swings progressifs",45,"10 puis 10","10 swings à 16 kg, puis 10 à 24 kg."],
  pullapp:["Tractions d'approche",30,"3 reps","3 reps au poids du corps, puis 2 reps avec la moitié du lest."],
  coss:["Cossack squat",40,"5 par côté","Poids du corps, descends un peu plus à chaque rep.","côté"],
- rdl1:["RDL unilatéral au poids de corps",36,"8 par jambe","Bras tendus devant pour l'équilibre.","jambe"],
- yraise:["Élévations en Y",30,"10 reps","Allongé sur le ventre, haltères de 2 kg, pouces vers le plafond."]
+ rdl1:["RDL unilatéral au poids de corps",30,"6 par jambe","Bras tendus devant pour l'équilibre.","jambe"],
+ trot:["Trot sur place",35,"35 secondes","Léger, bras relâchés. Monte doucement en rythme pour faire monter le cœur."],
+ chasse:["Pas chassés",25,"25 secondes","Petits pas de côté, genoux souples, sans sauter. Quelques pas à droite, puis à gauche."],
+ pushs:["Pompes lentes",25,"5 reps","Descente en 3 s, corps gainé. Sur les genoux si besoin."],
+ calf:["Montées sur les pointes",20,"12 reps","Monte haut, redescends en 2 s."],
+ yraise:["Élévations en Y",20,"8 reps","Allongé sur le ventre, haltères de 2 kg, pouces vers le plafond."]
 };
 const gapSec=()=>isNum(P.gap)?clamp(Math.round(P.gap),0,30):5;
 const gapField=id=>`<label class="field">Temps de préparation entre les exercices<select data-set="gap" id="${id}">${[0,3,5,8,10,15,20].map(n=>`<option value="${n}" ${n===gapSec()?"selected":""}>${n?n+" secondes":"Aucun"}</option>`).join("")}</select></label>`;
@@ -3424,7 +3429,8 @@ function wuSteps(type){
   (side?["gauche","droit"]:[""]).forEach((s,i)=>{if(out.length)out.push(...(i?swapSteps():gapSteps()));
    out.push(step(group,side?`${name}, ${side} ${s&&side==="côté"?s:i?"droit":"gauche"}`:name,sec,label,weight?`${weight} ${note}`:note))})};
  const abc=type!=="press",pr=type!=="abc";
- ["cat",abc&&"tspine","cars",!abc&&"tchair",pr&&"wall",pr&&"wrist","hang",abc&&"ankle",abc&&"deep"].filter(Boolean).forEach(k=>add("Mobilité",k));
+ ["trot","chasse"].forEach(k=>add("Montée en température",k));
+ ["cat",abc&&"tspine","cars",!abc&&"tchair",pr&&"wall",pr&&"wrist",!abc&&"hang",abc&&!pr&&"ankle",abc&&"deep"].filter(Boolean).forEach(k=>add("Mobilité",k));
  // jusqu'à deux mouvements pour les zones faibles au dernier test qui servent à cette séance
  const tests=docs.mob?.tests||{},scores=tests[Object.keys(tests).sort().pop()];
  const pool=z=>abc&&z==="do"?[]:[...(abc?EXTRA.abc[z]||[]:[]),...(pr?EXTRA.press[z]||[]:[])];
@@ -3432,7 +3438,7 @@ function wuSteps(type){
   const name=pool(z).find(n=>!out.some(s=>s.name.startsWith(n))),p=name&&MOB.info(name);if(!p)return;
   (p.b===1?[", côté gauche",", côté droit"]:[""]).forEach((side,i)=>{out.push(...(i?swapSteps():gapSteps()));
    out.push({...step("Mobilité",name+side,p.b===1?25:30,p.b===1?"25 s":"30 s",`${p.t} Ajouté pour ta priorité : ${ZONES_NAME[z]}.`),added:true})})});
- (abc?["bridge","deadbug","scap","goblet"]:["scap","deadbug"]).forEach(k=>add("Activation",k));
+ (abc?["deadbug","scap"]:["scap","deadbug"]).forEach(k=>add("Activation",k));
  const G="Montée en charge",kg="Avec 12 kg.";
  if(abc){
   ["dead","clean","press",one?"front1":"front2",!one&&"clean2"].filter(Boolean).forEach(k=>add(G,k,kg));
@@ -3445,27 +3451,53 @@ function wuSteps(type){
  }
  return out;
 }
-// Échauffement du renfo, adapté à la séance du jour : environ 7 minutes, guidé.
-// Il s'ajuste à l'heure, à l'ABF d'hier et aux zones faibles du dernier test de mobilité.
+// Échauffement du renfo : environ 10 minutes, bâti sur les exercices réels de la séance du jour (blocs A ou B, tels que tu les as réglés).
+// Ordre : 1) montée en température, 2) mobilité générale, 3) activation des muscles de la séance, 4) coiffe et coudes, 5) montée en charge sur le premier bloc.
 let WU_WHY=[];
+const WU_PAT={
+ pull:/traction|suspen|tirage|chin/i,push:/pompe|développé|dips?|écart|press|pec/i,hinge:/rdl|soulev|swing|good|hip|charni|deadlift/i,
+ row:/rowing|oiseau|tirage|face pull|tirage horizontal/i,delt:/lat[ée]ral|[ée]l[ée]vation|épaule|arnold/i,arm:/curl|biceps|triceps|carry|valise|suitcase|farmer/i,
+ leg:/squat|fente|cossack|jambe|presse/i,calf:/mollet|talon/i,core:/genou|abdo|gainage|crunch|relev[ée]|planche/i,uni:/rdl unilat|unilatéral kb|bulgare/i,swing:/swing/i
+};
 function forceWuSteps(v){
  const out=[],why=[],step=(group,name,sec,label,note)=>({k:"work",group,name,sec,reps:0,label,note,fixed:true});
  const add=(group,key,note0)=>{const[name,sec,label,note,side]=WU[key];
   (side?["gauche","droit"]:[""]).forEach((s,i)=>{if(out.length)out.push(...(i?swapSteps():gapSteps()));
    out.push({...step(group,side?`${name}, ${side} ${i?"droit":"gauche"}`:name,sec,label,note0?`${note0} ${note}`:note),...(note0?{added:true}:{})})})};
  const has=k=>out.some(s=>s.name.startsWith(WU[k][0]));
- const hour=new Date().getHours(),y=addDays(today(),-1);
+ const names=[];try{const c=libCfg(progOf("force"));rxBlocks(c.bk?.[v],v).forEach(b=>b.items.forEach(i=>names.push(i.m)))}catch{}
+ if(!names.length)names.push(...(v==="A"?["Tractions","Pompes","RDL","Rowing","Curl"]:["Swings","Tractions","RDL unilatéral","Oiseau","Mollets"]));
+ const T=k=>names.some(n=>WU_PAT[k].test(n)),pick=k=>names.filter(n=>WU_PAT[k].test(n)).slice(0,2).join(" et ");
+ const hour=new Date().getHours(),y=addDays(today(),-1),early=hour<10;
  const yest=abfPlan().filter(a=>a.date===y&&a.done).flatMap(a=>blocksOf(planOf(a.w,a.d).order));
- const early=hour<10;
- const base=v==="A"?[["Mobilité","cat"],["Mobilité","tspine"],["Mobilité","cars"],["Mobilité","hang"],["Activation","halo"],["Activation","scap"],["Épaules et coudes","rot"],["Épaules et coudes","wext"],["Montée en charge","swingl"],["Montée en charge","pullapp"]]
-  :[["Mobilité","cat"],["Mobilité","tspine"],["Mobilité","cars"],["Activation","halo"],["Activation","coss"],["Activation","bridge"],["Activation","rdl1"],["Activation","yraise"],["Épaules et coudes","rot"],["Épaules et coudes","wext"],["Montée en charge","swingp"]];
+ // 1. montée en température
+ add("Montée en température","trot");add("Montée en température","chasse");
+ why.push("1 minute de cardio léger d'abord : un muscle chaud et un cœur déjà en route rendent la mobilité plus efficace");
+ // 2. mobilité générale, courte
+ add("Mobilité","cat");add("Mobilité","tspine");add("Mobilité","cars");
  if(early){add("Mobilité","deep","Ajouté : tu t'entraînes tôt, les hanches sont raides le matin.");why.push("tu t'entraînes tôt : squat profond pour libérer les hanches")}
- base.forEach(([g,k])=>add(g,k));
+ // 3. activation selon les mouvements du jour
+ if(T("pull")){add("Activation","hang");add("Activation","scap");why.push(`${pick("pull")} : suspension pour la prise et les épaules, pompes scapulaires pour poser les omoplates`)}
+ else add("Activation","scap");
+ if(T("push")&&v==="A"){add("Activation","pushs");why.push(`${pick("push")} : pompes lentes pour réveiller pecs, triceps et gainage`)}
+ if(T("hinge")||T("uni")){
+  if(T("uni")||v==="B"){add("Activation","bridge");add("Activation","rdl1");why.push(`${pick("uni")||pick("hinge")} : pont fessier puis charnière sur une jambe, pour les fessiers et l'équilibre`)}
+  else{add("Activation","dead","Avec 12 kg.");why.push(`${pick("hinge")} : soulevé de terre léger pour apprendre la charnière de hanche avant la charge`)}}
+ if(v==="B"&&T("leg"))add("Activation","coss");
+ if(T("row")||T("delt")){add("Activation","yraise");why.push(`${pick("row")||pick("delt")} : élévations en Y pour les fixateurs d'omoplates et l'arrière d'épaule`)}
+ if(T("calf")){add("Activation","calf");why.push("mollets au programme : montées sur les pointes pour chauffer le tendon d'Achille")}
+ if(v==="A")add("Activation","halo");
+ // 4. coiffe et coudes (prévention, volontairement courte)
+ add("Épaules et coudes","rot");add("Épaules et coudes","wext");
+ if(T("arm"))why.push(`${pick("arm")} : extension de poignet excentrique pour les coudes et l'avant-bras`);
+ // 5. montée en charge sur le premier bloc de la séance
+ if(T("swing")||v==="B"){add("Montée en charge","swingp");why.push("swings en début de séance : 10 à 16 kg puis 24 kg pour monter en puissance sans à-coup")}
+ if(T("pull")){add("Montée en charge","pullapp",v==="B"?"Sans lest.":"");why.push(v==="A"?"tractions : 3 reps d'approche, puis 2 reps avec la moitié du lest":"tractions : 3 reps d'approche au poids du corps")}
  if(yest.includes("press")&&!has("wall")){add("Mobilité","wall","Ajouté : tu as fait du press hier.");why.push("press hier : wall slides pour les épaules")}
  if(yest.includes("abc")&&!has("deep")){add("Mobilité","deep","Ajouté : tu as fait de l'ABC hier.");why.push("ABC hier : squat profond pour les hanches")}
  const tests=docs.mob?.tests||{},scores=tests[Object.keys(tests).sort().pop()];
  const pool=z=>[...(EXTRA.abc[z]||[]),...(EXTRA.press[z]||[])];
- weakZones(scores,8).filter(z=>pool(z).length).slice(0,2).forEach(z=>{
+ weakZones(scores,8).filter(z=>pool(z).length).slice(0,1).forEach(z=>{
   const name=pool(z).find(n=>!out.some(s=>s.name.startsWith(n))),p=name&&MOB.info(name);if(!p)return;
   (p.b===1?[", côté gauche",", côté droit"]:[""]).forEach((side,i)=>{out.push(...(i?swapSteps():gapSteps()));
    out.push({...step("Mobilité",name+side,p.b===1?25:30,p.b===1?"25 s":"30 s",`${p.t} Ajouté pour ta priorité : ${ZONES_NAME[z]}.`),added:true})});why.push(`ta priorité au dernier test : ${ZONES_NAME[z]}`)});
@@ -3505,7 +3537,7 @@ function padelIntro(){
   const no=off.includes(name),last=!no&&off.length>=PADEL.length-1;
   h+=`<li class="${no?"off":""}">${figFor(name,"mini")||'<span class="fig mini"></span>'}<span><strong>${esc(name)}</strong><br><span class="small muted">${no?"Retiré":sec+" s"+(half?" + changement":"")}</span><span class="wzi">${wuMap(name)}</span></span><button class="btn" data-act="x-padel" data-name="${esc(name)}" ${last?"disabled":""} aria-label="${no?"Remettre":"Retirer"} ${esc(name)}">${no?"Remettre":"Retirer"}</button></li>`}
  return `<p>Environ ${min} minutes. Les mouvements s'enchaînent seuls. Debout, au bord du terrain, sans raquette. Aucune douleur : réduis l'amplitude si ça gêne.</p>
- <p class="small"><strong>Matériel :</strong> un élastique léger. Rien à fixer : pour les épaules, tu le tiens entre tes deux mains. Pour la marche latérale, il se place autour des cuisses.</p><button class="btn primary big" data-act="x-go">Lancer l'échauffement</button><p class="small muted">Retire ce dont tu n'as pas besoin aujourd'hui. Ton choix est conservé.</p>${h}</ul></div>`;
+ <p class="small"><strong>Matériel :</strong> un élastique léger. Rien à fixer : pour les épaules, tu le tiens entre tes deux mains. Pour la marche latérale, il se place autour des cuisses.</p><button class="btn primary big" data-act="x-go">Lancer l'échauffement</button><p class="small muted">Retire ce dont tu n'as pas besoin aujourd'hui. Ton choix est conservé.</p>${h}</ul></div><details class="hdet"><summary>Autres options</summary><p class="small muted">Pas le temps de t'échauffer ? Compte quand même la partie dans ton bilan.</p><button class="btn" data-act="x-padel-solo">Compter une partie sans échauffement</button></details>`;
 }
 function wuIntro(){
  if(X.prog==="wupadel")return padelIntro();
@@ -3517,7 +3549,8 @@ function wuIntro(){
   h+=`<li>${figFor(m.name,"mini")||'<span class="fig mini"></span>'}<span><strong>${esc(m.name)}</strong><br><span class="small muted">${esc(m.text)}</span><span class="wzi">${wuMap(m.name)}</span></span></li>`}
  const min=Math.round(totals(X.steps.filter(s=>!s.final)).sec/60);
  const intro=X.prog==="wupadel"?"Debout, au bord du terrain, sans raquette. Aucune douleur : réduis l'amplitude si ça gêne.":"Termine en te sentant plus mobile, pas fatigué.";
- const why=X.prog&&X.prog.startsWith("wuforce")&&WU_WHY.length?`<p class="small muted">Adapté à aujourd'hui : ${esc(WU_WHY.join(" ; "))}.</p>`:"";
+ const abfW=["Montée en température : 1 minute de cardio léger, pour que les muscles et le cœur soient prêts.","Mobilité : hanches, colonne et épaules, les zones que l'ABC et le press sollicitent le plus.","Activation : dead bug et pompes scapulaires, pour gainer le tronc et poser les omoplates avant de porter.","Montée en charge : les gestes de la séance à 12 kg, puis un tour léger, pour que le premier vrai tour soit propre."];
+ const why=X.prog&&X.prog.startsWith("wuforce")&&WU_WHY.length?`<details class="hdet"><summary>Pourquoi cet échauffement</summary><ul class="small">${WU_WHY.map(w=>`<li>${esc(w[0].toUpperCase()+w.slice(1))}.</li>`).join("")}</ul></details>`:X.prog&&/^wu(abc|press|both)$/.test(X.prog)?`<details class="hdet"><summary>Pourquoi cet échauffement</summary><ul class="small">${abfW.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>`:"";
  return `<p>Environ ${min} minutes. Les mouvements s'enchaînent seuls. ${intro}</p>${why}
  <button class="btn primary big" data-act="x-go">Lancer l'échauffement</button>${X.then?'<button class="btn" data-act="x-skip">Passer, aller à la séance</button>':""}${h}</ul></div>`;
 }
