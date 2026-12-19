@@ -921,6 +921,12 @@ html.cover .overlay .ctl>.btn.primary.big,html.tiny .overlay .ctl>.btn.primary.b
 .wkqg label{display:grid;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
 .wkqg input{min-height:46px;font-size:18px;font-weight:700;text-align:center;border-radius:12px;background:var(--sunk);width:100%}
 
+.wknav{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;text-align:center}
+.wknav div{display:grid;gap:2px}.wknav b{font-size:17px}.wknav span{font-size:13px;color:var(--muted)}
+.wknav .btn{min-height:48px;font-size:26px;line-height:1;padding:0}
+.wkdots span.pl:not(.on){box-shadow:inset 0 0 0 2px var(--line)}
+.wkdots span.now.pl:not(.on){box-shadow:inset 0 0 0 2.5px var(--kb)}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1479,6 +1485,7 @@ const FIG=(()=>{
   calf:()=>floor()+H(50,10)+L([[48,21],[48,50]])+L([[48,50],[49,68],[48,83],[58,91]])+L([[48,50],[45,68],[43,83],[52,91]],.45)+L([[48,27],[52,45],[50,54]],1,4.5)+A(76,70,76,40),
   hop:()=>floor()+H(50,14)+L([[38,27],[62,27]])+L([[50,27],[50,50]])+L([[50,50],[37,63],[42,80]])+L([[50,50],[63,63],[58,80]])+L([[38,27],[29,41],[37,49]],1,4.5)+L([[62,27],[71,41],[63,49]],1,4.5)+A(85,62,85,34)+A(15,34,15,62),
   wflex:()=>L([[10,56],[50,56]],1,13)+`<circle cx="57" cy="56" r="9" fill="currentColor"/>`+L([[60,52],[76,30]],1,10)+L([[60,60],[76,82]],.28,10)+A(84,30,84,82,100,56),
+  wpalm:()=>L([[6,28],[48,28]],1,12)+`<rect x="50" y="19" width="28" height="18" rx="9" fill="currentColor"/><path d="M58 12L64 5L70 12Z" fill="var(--kb)"/>`+L([[6,72],[48,72]],.4,12)+`<rect x="50" y="63" width="28" height="18" rx="9" fill="currentColor" opacity=".4"/><path d="M58 88L64 95L70 88Z" fill="var(--kb)"/>`+A(90,28,90,72,102,50),
   wrot:()=>L([[8,50],[46,50]],1,13)+`<circle cx="57" cy="50" r="11" fill="currentColor"/>`+L([[59,43],[63,22]],1,6)+L([[65,46],[82,46]],1,5)+L([[66,54],[82,54]],1,5)+L([[59,57],[63,78]],.28,6)+A(76,24,76,78,104,51),
   split:()=>floor()+H(50,22)+L([[38,35],[62,35]])+L([[50,35],[50,56]])+L([[50,56],[30,65],[24,83]])+L([[50,56],[70,65],[76,83]])+L([[38,35],[30,49],[44,50]],1,4.5)+L([[62,35],[70,49],[56,50]],1,4.5)+A(22,48,4,48)+A(78,48,96,48)+A(50,78,50,66),
   rack:()=>floor()+hinge()+line(76,66,92,66,3.5)+line(88,50,88,93,3.5)+L([[60,46],[60,62]],1,4.5)+PL(60,66)+A(18,48,28,26,16,32)
@@ -1531,7 +1538,7 @@ const FIG=(()=>{
 })();
 // vignette d'un exercice ; size : "" (grande), "mid" ou "mini" ; vide si aucun dessin
 // mouvements de la routine padel : dessin dédié ou position de mobilité
-const PAD_FIG={"Rotation externe couché sur le côté":"Rotation d’Épaule au Sol","Extension de poignet excentrique":"wflex","Élévations latérales haltères":"Élévations Latérales","Oiseau buste penché haltères":"Oiseau Buste Penché","Relevés de genoux suspendu":"Relevés de Genoux Suspendu","Cossack squat":"Squat Cosaque","Trot sur place":"jog","Pas chassés":"shuffle","Balanciers de jambe":"Balanciers de Jambe","Fentes latérales":"Fente de Côté","Grandes fentes avec rotation":"Le Grand Étirement","Dos rond, dos creux":"stancat","Rotations du buste":"twist","Cercles de bras":"cars","Pompes d'omoplates à la grille":"wallscap","Rotations d'épaules, coudes pliés":"rotsh","Genou vers la grille":"kneewall","Montées sur les pointes":"calf","Petits rebonds":"hop","Cercles doux des poignets":"wrist","Flexions et extensions des poignets":"wflex","Rotations des avant-bras":"wrot","Saut d'allègement et déplacements":"split"};
+const PAD_FIG={"Rotation externe couché sur le côté":"Rotation d’Épaule au Sol","Extension de poignet excentrique":"wflex","Élévations latérales haltères":"Élévations Latérales","Oiseau buste penché haltères":"Oiseau Buste Penché","Relevés de genoux suspendu":"Relevés de Genoux Suspendu","Cossack squat":"Squat Cosaque","Trot sur place":"jog","Pas chassés":"shuffle","Balanciers de jambe":"Balanciers de Jambe","Fentes latérales":"Fente de Côté","Grandes fentes avec rotation":"Le Grand Étirement","Dos rond, dos creux":"stancat","Rotations du buste":"twist","Cercles de bras":"cars","Pompes d'omoplates à la grille":"wallscap","Rotations d'épaules, coudes pliés":"rotsh","Genou vers la grille":"kneewall","Montées sur les pointes":"calf","Petits rebonds":"hop","Cercles doux des poignets":"wrist","Flexions et extensions des poignets":"wflex","Rotations des avant-bras":"wrot","Poignets : doigts en bas, doigts en haut":"wflex","Paumes vers le haut, vers le bas":"wpalm","Saut d'allègement et déplacements":"split"};
 const figFor=(name,size="",two=false)=>{if(Object.hasOwn(PAD_FIG,name)){const k=PAD_FIG[name];return `<span class="fig ${size}">${FIG.keys.includes(k)?FIG.svg(k,false,name):drawPose(k)}</span>`}const pose=String(name).replace(/, côté (gauche|droit)$/,"");if(typeof ART!=="undefined"&&ART[pose])return `<span class="fig ${size}">${drawPose(pose,/droit$/.test(name))}</span>`;const s=FIG.svg(FIG.keyOf(name),two||/2 KB|double KB/i.test(name),name);return s?`<span class="fig ${size}">${s}</span>`:""};
 
 // Schémas de technique : bonhomme de profil (il regarde vers la droite) + kettlebell orange.
@@ -1908,7 +1915,7 @@ function viewMore(){
  <label class="field">Restaurer une sauvegarde<input type="file" id="import" accept=".json,application/json"></label>
  <button class="btn danger" data-act="reset">Tout effacer</button></div>
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
- <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 76</p></div></section>`;
+ <div class="wm">${brandImg("wmlogo")}<p class="small muted">Armor Building Formula · Carnet · version 77</p></div></section>`;
 }
 
 function viewGuide(){
@@ -4272,6 +4279,8 @@ Rouleau Dorsal|Soutiens la tête, fesses au sol, avance par petits paliers.|Roul
 /* ---------- Bilan du dimanche, rappels, sauvegarde hebdo, hors-ligne ---------- */
 const WK=()=>({on:false,time:"18:30",notif:false,padel:true,seen:"",lastBackup:"",sentOn:"",...(store.get("abf-wk")||{})});
 const wkSave=o=>store.set("abf-wk",{...WK(),...o});
+let WKOFF=0;
+const wkM0=()=>addDays(monday(today()),WKOFF*7);
 function wkStats(m0=monday(today())){
  const e=addDays(m0,6),inW=d=>typeof d==="string"&&d>=m0&&d<=e;
  const dn=done(),abf=dn.filter(s=>inW(s.date)).length,lib=libSessions().filter(s=>inW(s.date));
@@ -4285,10 +4294,12 @@ function wkStats(m0=monday(today())){
  const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(m0,i);return dn.some(s=>s.date===d)||lib.some(s=>s.date===d)||(md[d]?.s||0)>=60});
  const plan=P.off?.abf?0:calItems(730).items.filter(i=>i.kind==="abf"&&i.date>=m0&&i.date<=e).length;
  const vac=[0,1,2,3,4,5,6].map(i=>inVac(addDays(m0,i)));
- return {m0,e,abf,plan,force,padel,other,mob,sleep,w,dw,days,vac,end:today()>=e};
+ const pl=new Set(calItems(730).items.filter(i=>!i.done&&(i.kind==="abf"||i.kind==="force")).map(i=>i.date)),planned=[0,1,2,3,4,5,6].map(i=>pl.has(addDays(m0,i)));
+ return {m0,e,abf,plan,force,padel,other,mob,sleep,w,dw,days,vac,planned,end:today()>=e,future:m0>today()};
 }
 function wkAdvice(s){
  const miss=s.plan-s.abf;
+ if(s.future)return s.plan?`Semaine à venir : ${s.plan} séance${s.plan>1?"s":""} ABF prévue${s.plan>1?"s":""}.`:"Rien de prévu cette semaine-là.";
  if(s.vac.some(Boolean)&&miss>0&&!s.end)return "Semaine de vacances : tes séances ABF sont décalées, rien à rattraper.";
  if(s.padel&&s.mob<2)return "Padel cette semaine : ajoute 5 à 10 min de mobilité hanches et épaules.";
  if(s.sleep!=null&&s.sleep<390)return `Sommeil court (${hSleep(s.sleep)} en moyenne) : garde les charges et vise 7 h.`;
@@ -4304,22 +4315,24 @@ function wkQuick(){
  <label>Sommeil (h)<input id="d-h" inputmode="numeric" autocomplete="off" placeholder="7" value="${has?Math.floor(z/60):""}"></label><label>min<input id="d-m" inputmode="numeric" autocomplete="off" placeholder="30" value="${has?z%60:""}"></label></div><button class="btn primary">Enregistrer</button></form>`;
 }
 function wkHtml(){
- const s=wkStats(),L=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],pct=s.plan?Math.min(100,Math.round(s.abf/s.plan*100)):0;
+ const s=wkStats(wkM0()),cur=WKOFF===0,L=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],pct=s.plan?Math.min(100,Math.round(s.abf/s.plan*100)):0;
  const tile=(n,l)=>`<div class="wkt"><b>${n}</b><span>${l}</span></div>`;
  return `<div class="wk"><div class="wkd">Aujourd'hui : ${esc(fmtDay(today(),true))}</div><h2>Bilan de la semaine</h2>
- <div class="wkdots">${s.days.map((on,i)=>{const d=addDays(s.m0,i);return `<span class="${on?"on":""} ${d===today()?"now":""} ${s.vac[i]?"vac":""}" aria-label="${esc(fmtDay(d,true))}${on?", séance faite":""}${d===today()?", aujourd'hui":""}"><i>${L[i]}</i><em>${parseDay(d).getDate()}</em></span>`}).join("")}</div>
+ <div class="wknav"><button class="btn" data-act="wk-nav" data-d="-1" aria-label="Semaine précédente">‹</button><div><b>${cur?"Cette semaine":WKOFF===-1?"Semaine dernière":WKOFF===1?"Semaine prochaine":WKOFF<0?"Il y a "+(-WKOFF)+" semaines":"Dans "+WKOFF+" semaines"}</b><span>${esc(wkRange(s))}</span></div><button class="btn" data-act="wk-nav" data-d="1" aria-label="Semaine suivante" ${WKOFF>=3?"disabled":""}>›</button></div>${cur?"":'<button class="btn link" data-act="wk-nav" data-d="0">Revenir à cette semaine</button>'}
+ <div class="wkdots">${s.days.map((on,i)=>{const d=addDays(s.m0,i);return `<span class="${on?"on":""} ${d===today()?"now":""} ${s.vac[i]?"vac":""} ${s.planned[i]&&!on?"pl":""}" aria-label="${esc(fmtDay(d,true))}${on?", séance faite":""}${d===today()?", aujourd'hui":""}"><i>${L[i]}</i><em>${parseDay(d).getDate()}</em></span>`}).join("")}</div>
  <div class="wkleg"><span class="lg now"></span>aujourd'hui<span class="lg on"></span>séance faite${s.vac.some(Boolean)?'<span class="lg vac"></span>vacances':""}</div>
  <div class="wkhero"><div class="wkbig"><b>${s.abf}</b><span>${s.plan?`sur ${s.plan} séances ABF`:"séance"+(s.abf>1?"s":"")+" ABF"}</span></div><div class="wkbar"><i style="width:${pct}%"></i></div></div>
  <div class="wkgrid">${tile(s.force,"renfo")}${tile(s.mob,"mobilité")}${tile(s.padel,"padel")}${s.other?tile(s.other,"autres"):""}</div>
- ${wkQuick()}
+ ${cur?wkQuick():""}
  <div class="wkrow"><div><span>Sommeil moyen</span><b>${s.sleep!=null?hSleep(s.sleep):"–"}</b></div><div><span>Poids</span><b>${s.w!=null?String(s.w).replace(".",",")+" kg":"–"}${s.dw?` <em class="${s.dw<0?"dn":"up"}">${s.dw>0?"+":"−"}${String(Math.abs(s.dw)).replace(".",",")}</em>`:""}</b></div></div>
  <div class="wkadv"><span>À retenir</span>${esc(wkAdvice(s))}</div>
- ${wkBackupDue()?`<div class="wkbk"><div><b>Sauvegarde de la semaine</b><span>${WK().lastBackup?"Dernière : "+esc(fmtDay(WK().lastBackup)):"Pas encore sauvegardé"}</span></div><button class="btn" data-act="export-json">Sauvegarder</button></div>`:""}
+ ${cur&&wkBackupDue()?`<div class="wkbk"><div><b>Sauvegarde de la semaine</b><span>${WK().lastBackup?"Dernière : "+esc(fmtDay(WK().lastBackup)):"Pas encore sauvegardé"}</span></div><button class="btn" data-act="export-json">Sauvegarder</button></div>`:""}
  <button class="btn" data-act="wk-share">Partager le bilan</button></div>`;
 }
-function wkShow(){sheet(wkHtml())}
+function wkShow(){WKOFF=0;sheet(wkHtml())}
+function wkNav(d){WKOFF=d===0?0:clamp(WKOFF+d,-52,3);sheet(wkHtml())}
 function wkShare(){
- const s=wkStats(),t=`Bilan Armor Building, semaine du ${wkRange(s)} : ${s.abf}${s.plan?"/"+s.plan:""} séances ABF, ${s.force} renfo, ${s.mob} mobilité, ${s.padel} padel.${s.sleep!=null?" Sommeil moyen "+hSleep(s.sleep)+".":""}`;
+ const s=wkStats(wkM0()),t=`Bilan Armor Building, semaine du ${wkRange(s)} : ${s.abf}${s.plan?"/"+s.plan:""} séances ABF, ${s.force} renfo, ${s.mob} mobilité, ${s.padel} padel.${s.sleep!=null?" Sommeil moyen "+hSleep(s.sleep)+".":""}`;
  if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast("Bilan copié")}catch{toast(t)}}
 }
 // Ouverture automatique : le dimanche, une seule fois, quand rien d'autre n'est à l'écran.
@@ -5626,6 +5639,7 @@ document.addEventListener("click",e=>{
  if(act==="import-do"){try{const o=JSON.parse($("#imp-text").value||"");if(o.app!=="abf"||!o.docs||typeof o.docs!=="object")throw 0;const n=Date.now();Object.keys(o.docs).forEach(k=>{if(o.docs[k]&&typeof o.docs[k]==="object")o.docs[k].updatedAt=n});docs=o.docs;hydrate();cache();Object.keys(docs).forEach(id=>{try{push(id)}catch{}});closeSheet();forceRender();toast("Sauvegarde restaurée")}catch{toast("Fichier non reconnu")}return}
  if(act==="export-json"){wkSave({lastBackup:today()});return offer("abf-sauvegarde.json",JSON.stringify({app:"abf",exported:today(),docs},null,1))}
  if(act==="wk-open")return wkShow();
+ if(act==="wk-nav")return wkNav(+el.dataset.d);
  if(act==="mob-go"){closeSheet();location.hash="mobilite";render();return MOB.go()}
  if(act==="wk-share")return wkShare();
  if(act==="wk-ics")return wkIcs();
